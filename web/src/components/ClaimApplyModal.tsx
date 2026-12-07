@@ -1,12 +1,17 @@
 import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
 
+export type ClaimPrefill = {
+  listingId?: string
+  firmName?: string
+  discipline?: string
+  kind?: 'claim' | 'apply'
+}
+
 type Props = {
   open: boolean
   onClose: () => void
-  defaultKind?: 'claim' | 'apply'
-  targetProId?: string | null
-  firmHint?: string | null
+  prefill?: ClaimPrefill | null
 }
 
 type Status =
@@ -15,29 +20,45 @@ type Status =
   | { type: 'success'; id: string }
   | { type: 'error'; message: string }
 
-export function ClaimApplyModal({
-  open,
-  onClose,
-  defaultKind = 'apply',
-  targetProId = null,
-  firmHint = null,
-}: Props) {
+const TECH_OPTIONS = [
+  'Revit',
+  'AutoCAD',
+  'Bluebeam',
+  'Procore',
+  'Buildertrend',
+  'AI/MCP',
+]
+
+const ZONE_OPTIONS = ['ADUs', 'Coastal Overlay', 'WUI', 'Hillside']
+
+export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
   const titleId = useId()
-  const [kind, setKind] = useState<'claim' | 'apply'>(defaultKind)
-  const [firmName, setFirmName] = useState(firmHint ?? '')
+  const [kind, setKind] = useState<'claim' | 'apply'>(prefill?.kind ?? 'claim')
+  const [firmName, setFirmName] = useState('')
+  const [discipline, setDiscipline] = useState('')
   const [contactName, setContactName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [website, setWebsite] = useState('')
-  const [message, setMessage] = useState('')
+  const [websiteUrl, setWebsiteUrl] = useState('')
+  const [notes, setNotes] = useState('')
+  const [techStack, setTechStack] = useState<string[]>([])
+  const [zoneTags, setZoneTags] = useState<string[]>([])
   const [status, setStatus] = useState<Status>({ type: 'idle' })
 
   useEffect(() => {
     if (!open) return
-    setKind(defaultKind)
-    setFirmName(firmHint ?? '')
+    setKind(prefill?.kind ?? 'claim')
+    setFirmName(prefill?.firmName ?? '')
+    setDiscipline(prefill?.discipline ?? '')
+    setContactName('')
+    setEmail('')
+    setPhone('')
+    setWebsiteUrl('')
+    setNotes('')
+    setTechStack([])
+    setZoneTags([])
     setStatus({ type: 'idle' })
-  }, [open, defaultKind, firmHint])
+  }, [open, prefill])
 
   useEffect(() => {
     if (!open) return
@@ -50,6 +71,10 @@ export function ClaimApplyModal({
 
   if (!open) return null
 
+  function toggle(list: string[], value: string, setter: (next: string[]) => void) {
+    setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setStatus({ type: 'submitting' })
@@ -59,22 +84,23 @@ export function ClaimApplyModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           kind,
+          listing_id: prefill?.listingId,
           firm_name: firmName.trim(),
+          discipline: discipline.trim() || undefined,
           contact_name: contactName.trim(),
           email: email.trim(),
-          phone: phone.trim() || undefined,
-          website: website.trim() || undefined,
-          message: message.trim() || undefined,
-          target_pro_id: targetProId || undefined,
+          phone: phone.trim(),
+          website_url: websiteUrl.trim(),
+          notes: notes.trim() || undefined,
+          tech_stack: techStack,
+          zone_tags: zoneTags,
         }),
       })
       const body = (await res.json().catch(() => ({}))) as {
         id?: string
         error?: string
       }
-      if (!res.ok) {
-        throw new Error(body.error || `Submission failed (${res.status})`)
-      }
+      if (!res.ok) throw new Error(body.error || `Submission failed (${res.status})`)
       setStatus({ type: 'success', id: body.id || 'received' })
     } catch (err) {
       setStatus({
@@ -100,10 +126,10 @@ export function ClaimApplyModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 id={titleId} className="font-display text-xl font-semibold text-slate-deep">
-              Claim or apply
+              Claim Free Listing
             </h3>
             <p className="mt-1 text-sm text-slate-mid">
-              Submit directly to the Worker intake API. We review every request.
+              Confirm your public website and work contact so neighbors can reach you.
             </p>
           </div>
           <button
@@ -118,12 +144,12 @@ export function ClaimApplyModal({
         {status.type === 'success' ? (
           <div className="mt-8 border border-sage/30 bg-sage/10 px-4 py-5">
             <p className="font-display text-lg font-semibold text-sage-deep">
-              Request received
+              Claim received
             </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-mid">
-              Thanks — your {kind} for <strong>{firmName}</strong> is in the queue
-              (ref <code className="text-xs">{status.id.slice(0, 8)}</code>). We will
-              follow up by email.
+              Thanks — we queued the free listing claim for <strong>{firmName}</strong>{' '}
+              (ref <code className="text-xs">{status.id.slice(0, 8)}</code>). After review,
+              your website and public contact details go live.
             </p>
             <button
               type="button"
@@ -135,30 +161,6 @@ export function ClaimApplyModal({
           </div>
         ) : (
           <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-            <fieldset className="flex gap-3">
-              <legend className="sr-only">Request type</legend>
-              {(['claim', 'apply'] as const).map((option) => (
-                <label
-                  key={option}
-                  className={`flex-1 cursor-pointer border px-3 py-2 text-center text-sm font-semibold capitalize transition ${
-                    kind === option
-                      ? 'border-terracotta bg-terracotta/10 text-terracotta'
-                      : 'border-slate/20 text-slate-mid hover:border-slate/40'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="kind"
-                    value={option}
-                    checked={kind === option}
-                    onChange={() => setKind(option)}
-                    className="sr-only"
-                  />
-                  {option}
-                </label>
-              ))}
-            </fieldset>
-
             <label className="block text-sm">
               <span className="mb-1.5 block font-medium text-slate-deep">Firm name</span>
               <input
@@ -170,7 +172,21 @@ export function ClaimApplyModal({
             </label>
 
             <label className="block text-sm">
-              <span className="mb-1.5 block font-medium text-slate-deep">Contact name</span>
+              <span className="mb-1.5 block font-medium text-slate-deep">Discipline</span>
+              <select
+                value={discipline}
+                onChange={(e) => setDiscipline(e.target.value)}
+                className="w-full border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta"
+              >
+                <option value="">Select…</option>
+                <option value="Build">Build</option>
+                <option value="Plumb">Plumb</option>
+                <option value="Level">Level</option>
+              </select>
+            </label>
+
+            <label className="block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">Your name</span>
               <input
                 required
                 value={contactName}
@@ -180,7 +196,19 @@ export function ClaimApplyModal({
             </label>
 
             <label className="block text-sm">
-              <span className="mb-1.5 block font-medium text-slate-deep">Email</span>
+              <span className="mb-1.5 block font-medium text-slate-deep">Website URL</span>
+              <input
+                required
+                type="url"
+                placeholder="https://"
+                value={websiteUrl}
+                onChange={(e) => setWebsiteUrl(e.target.value)}
+                className="w-full border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta"
+              />
+            </label>
+
+            <label className="block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">Work email</span>
               <input
                 required
                 type="email"
@@ -190,33 +218,63 @@ export function ClaimApplyModal({
               />
             </label>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm">
-                <span className="mb-1.5 block font-medium text-slate-deep">Phone</span>
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1.5 block font-medium text-slate-deep">Website</span>
-                <input
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  className="w-full border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta"
-                />
-              </label>
-            </div>
+            <label className="block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">Phone</span>
+              <input
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta"
+              />
+            </label>
+
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-slate-deep">Tech stack</legend>
+              <div className="flex flex-wrap gap-2">
+                {TECH_OPTIONS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => toggle(techStack, option, setTechStack)}
+                    className={`border px-2.5 py-1 text-xs font-medium transition ${
+                      techStack.includes(option)
+                        ? 'border-terracotta bg-terracotta/10 text-terracotta'
+                        : 'border-slate/20 text-slate-mid'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-slate-deep">Zone tags</legend>
+              <div className="flex flex-wrap gap-2">
+                {ZONE_OPTIONS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => toggle(zoneTags, option, setZoneTags)}
+                    className={`border px-2.5 py-1 text-xs font-medium transition ${
+                      zoneTags.includes(option)
+                        ? 'border-sage bg-sage/10 text-sage-deep'
+                        : 'border-slate/20 text-slate-mid'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
 
             <label className="block text-sm">
-              <span className="mb-1.5 block font-medium text-slate-deep">Message</span>
+              <span className="mb-1.5 block font-medium text-slate-deep">Notes</span>
               <textarea
-                rows={4}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
                 className="w-full resize-y border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta"
-                placeholder="Licenses, tech stack, zones you cover…"
               />
             </label>
 
@@ -231,7 +289,7 @@ export function ClaimApplyModal({
               disabled={status.type === 'submitting'}
               className="w-full bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep disabled:opacity-60"
             >
-              {status.type === 'submitting' ? 'Submitting…' : 'Submit request'}
+              {status.type === 'submitting' ? 'Submitting…' : 'Submit free listing claim'}
             </button>
           </form>
         )}

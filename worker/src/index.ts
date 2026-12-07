@@ -12,36 +12,21 @@ const corsHeaders: HeadersInit = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-const DISCIPLINE_GROUPS: Record<string, string[]> = {
-  build: ["architect", "residential_designer"],
-  plumb: ["structural_engineer", "civil_engineer", "mep_engineer"],
-  level: ["general_contractor", "design_build"],
-};
-
-const TECH_ALIASES: Record<string, string> = {
-  revit: "revit_bim",
-  revit_bim: "revit_bim",
-  autocad: "autocad_dwg",
-  autocad_dwg: "autocad_dwg",
-  bluebeam: "bluebeam_studio",
-  bluebeam_studio: "bluebeam_studio",
-  procore: "procore",
-  buildertrend: "buildertrend",
-  ai: "ai_mcp_ready",
-  "ai/mcp": "ai_mcp_ready",
-  ai_mcp: "ai_mcp_ready",
-  ai_mcp_ready: "ai_mcp_ready",
-};
-
-const ZONE_ALIASES: Record<string, string> = {
-  adus: "adus",
-  coastal: "coastal_overlay",
-  coastal_overlay: "coastal_overlay",
-  wui: "wui_fire_zone",
-  wui_fire_zone: "wui_fire_zone",
-  hillside: "hillside_canyon_slope",
-  hillside_canyon_slope: "hillside_canyon_slope",
-};
+const PUBLIC_LISTING_COLUMNS = `
+  id,
+  slug,
+  firm_name,
+  discipline,
+  specialty,
+  city,
+  zip,
+  status,
+  website_url,
+  public_phone,
+  public_email,
+  tech_stack,
+  zone_tags
+`;
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -57,154 +42,111 @@ function normalizeEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function resolveDisciplineFilter(raw: string | null): string[] | null {
-  if (!raw) return null;
-  const key = raw.trim().toLowerCase();
-  if (DISCIPLINE_GROUPS[key]) return DISCIPLINE_GROUPS[key];
-  // Allow exact DB discipline values
-  const all = Object.values(DISCIPLINE_GROUPS).flat();
-  if (all.includes(key)) return [key];
-  return null;
-}
-
-function resolveTech(raw: string | null): string | null {
-  if (!raw) return null;
-  return TECH_ALIASES[raw.trim().toLowerCase()] ?? null;
-}
-
-function resolveZone(raw: string | null): string | null {
-  if (!raw) return null;
-  return ZONE_ALIASES[raw.trim().toLowerCase()] ?? null;
-}
-
-type ProRow = Record<string, unknown> & { id: string };
-
-async function attachTags(
-  env: Env,
-  pros: ProRow[],
-): Promise<
-  Array<
-    ProRow & {
-      tech_stacks: string[];
-      specialties: string[];
-      discipline_group: "build" | "plumb" | "level" | "other";
+function parseJsonArray(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.map((v) => String(v)).filter(Boolean);
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.map((v) => String(v)).filter(Boolean);
+    } catch {
+      return raw
+        .split(",")
+        .map((v) => v.trim())
+        .filter(Boolean);
     }
-  >
-> {
-  if (pros.length === 0) return [];
-  const ids = pros.map((p) => p.id);
-  const placeholders = ids.map(() => "?").join(", ");
-
-  const techRows = await env.DB.prepare(
-    `SELECT pro_id, tech FROM pro_tech_stacks WHERE pro_id IN (${placeholders})`,
-  )
-    .bind(...ids)
-    .all<{ pro_id: string; tech: string }>();
-
-  const specialtyRows = await env.DB.prepare(
-    `SELECT pro_id, specialty FROM pro_specialties WHERE pro_id IN (${placeholders})`,
-  )
-    .bind(...ids)
-    .all<{ pro_id: string; specialty: string }>();
-
-  const techMap = new Map<string, string[]>();
-  for (const row of techRows.results ?? []) {
-    const list = techMap.get(row.pro_id) ?? [];
-    list.push(row.tech);
-    techMap.set(row.pro_id, list);
   }
+  return [];
+}
 
-  const specialtyMap = new Map<string, string[]>();
-  for (const row of specialtyRows.results ?? []) {
-    const list = specialtyMap.get(row.pro_id) ?? [];
-    list.push(row.specialty);
-    specialtyMap.set(row.pro_id, list);
-  }
+type ListingRow = Record<string, unknown>;
 
-  return pros.map((pro) => {
-    const discipline = String(pro.discipline ?? "");
-    let discipline_group: "build" | "plumb" | "level" | "other" = "other";
-    if (DISCIPLINE_GROUPS.build.includes(discipline)) discipline_group = "build";
-    else if (DISCIPLINE_GROUPS.plumb.includes(discipline)) discipline_group = "plumb";
-    else if (DISCIPLINE_GROUPS.level.includes(discipline)) discipline_group = "level";
-
-    return {
-      ...pro,
-      tech_stacks: techMap.get(pro.id) ?? [],
-      specialties: specialtyMap.get(pro.id) ?? [],
-      discipline_group,
-    };
-  });
+function shapePublicListing(row: ListingRow) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    firm_name: row.firm_name,
+    discipline: row.discipline,
+    specialty: row.specialty,
+    city: row.city,
+    zip: row.zip,
+    status: row.status,
+    website_url: row.website_url,
+    public_phone: row.public_phone,
+    public_email: row.public_email,
+    tech_stack: parseJsonArray(row.tech_stack),
+    zone_tags: parseJsonArray(row.zone_tags),
+  };
 }
 
 async function listListings(env: Env, url: URL): Promise<Response> {
-  const disciplineParam =
-    url.searchParams.get("discipline") ?? url.searchParams.get("group");
-  const techParam = url.searchParams.get("tech") ?? url.searchParams.get("stack");
-  const zoneParam =
-    url.searchParams.get("zone") ??
-    url.searchParams.get("specialty") ??
-    url.searchParams.get("tag");
+  const discipline = (url.searchParams.get("discipline") || "").trim();
+  const q = (url.searchParams.get("q") || url.searchParams.get("search") || "")
+    .trim()
+    .toLowerCase();
+  const status = (url.searchParams.get("status") || "").trim().toLowerCase();
 
-  const disciplines = resolveDisciplineFilter(disciplineParam);
-  if (disciplineParam && !disciplines) {
-    return json(
-      {
-        error:
-          "Invalid discipline. Use build, plumb, level, or an exact discipline key.",
-      },
-      400,
-    );
-  }
-
-  const tech = resolveTech(techParam);
-  if (techParam && !tech) {
-    return json({ error: "Invalid tech stack filter." }, 400);
-  }
-
-  const specialty = resolveZone(zoneParam);
-  if (zoneParam && !specialty) {
-    return json({ error: "Invalid zone / specialty filter." }, 400);
-  }
-
-  let query = `
-    SELECT DISTINCT p.*
-    FROM pros p
-    LEFT JOIN pro_tech_stacks t ON t.pro_id = p.id
-    LEFT JOIN pro_specialties s ON s.pro_id = p.id
-    WHERE 1 = 1
-  `;
+  let query = `SELECT ${PUBLIC_LISTING_COLUMNS} FROM listings WHERE 1 = 1`;
   const binds: string[] = [];
 
-  if (disciplines?.length) {
-    query += ` AND p.discipline IN (${disciplines.map(() => "?").join(", ")})`;
-    binds.push(...disciplines);
-  }
-  if (tech) {
-    query += ` AND t.tech = ?`;
-    binds.push(tech);
-  }
-  if (specialty) {
-    query += ` AND s.specialty = ?`;
-    binds.push(specialty);
+  if (discipline && discipline.toLowerCase() !== "all") {
+    const normalized =
+      discipline.charAt(0).toUpperCase() + discipline.slice(1).toLowerCase();
+    if (!["Build", "Plumb", "Level"].includes(normalized)) {
+      return json({ error: "Invalid discipline. Use Build, Plumb, or Level." }, 400);
+    }
+    query += ` AND discipline = ?`;
+    binds.push(normalized);
   }
 
-  query += ` ORDER BY p.featured DESC, p.firm_name ASC LIMIT 100`;
+  if (status) {
+    if (!["unclaimed", "verified", "featured"].includes(status)) {
+      return json({ error: "Invalid status filter." }, 400);
+    }
+    query += ` AND status = ?`;
+    binds.push(status);
+  }
+
+  if (q) {
+    query += ` AND (
+      lower(firm_name) LIKE ? OR
+      lower(COALESCE(specialty, '')) LIKE ? OR
+      lower(COALESCE(city, '')) LIKE ?
+    )`;
+    const like = `%${q}%`;
+    binds.push(like, like, like);
+  }
+
+  query += ` ORDER BY
+    CASE status WHEN 'featured' THEN 0 WHEN 'verified' THEN 1 ELSE 2 END,
+    firm_name ASC
+    LIMIT 200`;
 
   const stmt = env.DB.prepare(query);
-  const result = await (binds.length ? stmt.bind(...binds) : stmt).all<ProRow>();
-  const listings = await attachTags(env, result.results ?? []);
+  const result = await (binds.length ? stmt.bind(...binds) : stmt).all<ListingRow>();
+  const listings = (result.results ?? []).map(shapePublicListing);
+
+  // Hard privacy assertion: never include private CRM keys
+  for (const item of listings) {
+    for (const banned of [
+      "contact_name",
+      "private_phone",
+      "private_email",
+      "it_opportunity_note",
+    ] as const) {
+      if (banned in item) {
+        return json({ error: "Privacy guard failed" }, 500);
+      }
+    }
+  }
 
   return json({
     listings,
-    // Backward-compatible alias
-    pros: listings,
-    filters: {
-      discipline: disciplineParam,
-      tech: techParam,
-      zone: zoneParam,
-    },
     count: listings.length,
+    filters: {
+      discipline: discipline || "all",
+      q: q || null,
+      status: status || null,
+    },
   });
 }
 
@@ -216,13 +158,17 @@ async function createClaimOrApply(env: Env, request: Request): Promise<Response>
     return json({ error: "Invalid JSON body" }, 400);
   }
 
-  const kind = String(body.kind ?? "").trim().toLowerCase();
+  const kind = String(body.kind ?? "claim").trim().toLowerCase() || "claim";
   const firmName = String(body.firm_name ?? "").trim();
   const contactName = String(body.contact_name ?? "").trim();
-  const email = String(body.email ?? "").trim().toLowerCase();
-  const phone = body.phone ? String(body.phone).trim() : "";
-  const website = body.website ? String(body.website).trim() : "";
-  const message = body.message ? String(body.message).trim() : "";
+  const email = String(body.email ?? body.work_email ?? "").trim().toLowerCase();
+  const phone = String(body.phone ?? "").trim();
+  const websiteUrl = String(body.website_url ?? body.website ?? "").trim();
+  const discipline = String(body.discipline ?? "").trim();
+  const notes = String(body.notes ?? body.message ?? "").trim();
+  const listingId = body.listing_id ? String(body.listing_id) : "";
+  const techStack = parseJsonArray(body.tech_stack ?? body.tech_stacks);
+  const zoneTags = parseJsonArray(body.zone_tags ?? body.specialties);
 
   if (!["claim", "apply"].includes(kind)) {
     return json({ error: "kind must be 'claim' or 'apply'" }, 400);
@@ -234,21 +180,17 @@ async function createClaimOrApply(env: Env, request: Request): Promise<Response>
     return json({ error: "contact_name is required" }, 400);
   }
   if (!email || !normalizeEmail(email)) {
-    return json({ error: "A valid email is required" }, 400);
+    return json({ error: "A valid work email is required" }, 400);
   }
-  if (firmName.length > 200 || contactName.length > 120 || email.length > 200) {
-    return json({ error: "One or more fields exceed the allowed length" }, 400);
+  if (!phone) {
+    return json({ error: "phone is required" }, 400);
   }
-  if (message.length > 2000) {
-    return json({ error: "message is too long (max 2000 characters)" }, 400);
+  if (!websiteUrl) {
+    return json({ error: "website_url is required" }, 400);
   }
-
-  const techStacks = Array.isArray(body.tech_stacks)
-    ? body.tech_stacks.map((t) => String(t))
-    : [];
-  const specialties = Array.isArray(body.specialties)
-    ? body.specialties.map((s) => String(s))
-    : [];
+  if (notes.length > 2000) {
+    return json({ error: "notes is too long (max 2000 characters)" }, 400);
+  }
 
   const id = crypto.randomUUID();
   await env.DB.prepare(
@@ -260,22 +202,31 @@ async function createClaimOrApply(env: Env, request: Request): Promise<Response>
     .bind(
       id,
       kind,
-      body.target_pro_id ? String(body.target_pro_id) : null,
+      listingId || null,
       firmName,
       contactName,
       email,
-      phone || null,
-      website || null,
-      body.discipline ? String(body.discipline) : null,
-      body.license_type ? String(body.license_type) : null,
-      body.license_number ? String(body.license_number) : null,
-      techStacks.length ? JSON.stringify(techStacks) : null,
-      specialties.length ? JSON.stringify(specialties) : null,
-      message || null,
+      phone,
+      websiteUrl,
+      discipline || null,
+      null,
+      null,
+      techStack.length ? JSON.stringify(techStack) : null,
+      zoneTags.length ? JSON.stringify(zoneTags) : null,
+      notes || null,
     )
     .run();
 
-  return json({ id, status: "pending", kind, firm_name: firmName }, 201);
+  return json(
+    {
+      id,
+      status: "pending",
+      kind,
+      firm_name: firmName,
+      website_url: websiteUrl,
+    },
+    201,
+  );
 }
 
 export default {
@@ -303,10 +254,7 @@ export default {
       if (request.method === "HEAD") {
         return new Response(null, {
           status: 200,
-          headers: {
-            "Content-Type": "application/json",
-            ...corsHeaders,
-          },
+          headers: { "Content-Type": "application/json", ...corsHeaders },
         });
       }
       return listListings(env, url);
