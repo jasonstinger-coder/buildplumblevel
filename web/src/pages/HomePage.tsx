@@ -1,6 +1,6 @@
 import { SiteHeader } from '../components/SiteHeader'
 import { Hero } from '../components/Hero'
-import { DisciplineStrip } from '../components/DisciplineStrip'
+import { DirectorySection } from '../components/DirectorySection'
 
 export function HomePage() {
   return (
@@ -8,7 +8,7 @@ export function HomePage() {
       <SiteHeader />
       <main>
         <Hero />
-        <DisciplineStrip />
+        <DirectorySection />
       </main>
     </div>
   )
