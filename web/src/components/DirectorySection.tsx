@@ -27,6 +27,21 @@ export function DirectorySection() {
   const [prefill, setPrefill] = useState<ClaimPrefill | null>(null)
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const disciplineParam = params.get('discipline')
+    if (
+      disciplineParam === 'Build' ||
+      disciplineParam === 'Plumb' ||
+      disciplineParam === 'Level' ||
+      disciplineParam === 'All'
+    ) {
+      setDiscipline(disciplineParam)
+    }
+    const qParam = params.get('q')
+    if (qParam) setQ(qParam)
+  }, [])
+
+  useEffect(() => {
     const handle = window.setTimeout(() => setDeferredQ(q), 200)
     return () => window.clearTimeout(handle)
   }, [q])

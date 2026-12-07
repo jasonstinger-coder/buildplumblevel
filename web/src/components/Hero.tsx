@@ -25,7 +25,7 @@ export function Hero() {
             />
           </h1>
 
-          <p className="animate-fade-rise-late mt-8 max-w-xl overflow-visible pb-1 font-display text-2xl leading-[1.2] font-semibold text-slate-deep sm:text-3xl sm:leading-[1.2]">
+          <p className="animate-fade-rise-late mt-8 max-w-xl overflow-visible py-1 font-display text-2xl leading-[1.35] font-semibold text-slate-deep sm:text-3xl sm:leading-[1.35]">
             Where Design, Engineering &amp; Construction Meet.
           </p>
 
@@ -45,7 +45,7 @@ export function Hero() {
               Browse the directory
             </a>
             <a
-              href="#claim"
+              href="/apply"
               className="border border-slate/30 px-5 py-3 text-sm font-semibold tracking-wide text-slate transition hover:border-terracotta hover:text-terracotta"
             >
               Claim or apply

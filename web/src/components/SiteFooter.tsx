@@ -1,3 +1,5 @@
+import { Link } from '../lib/router'
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-slate/15 bg-slate-deep text-paper">
@@ -10,17 +12,34 @@ export function SiteFooter() {
             San Diego County AECO directory — where design, engineering, and
             construction meet.
           </p>
+          <p className="mt-4 max-w-md text-xs leading-relaxed text-paper/45">
+            Build Plumb Level is a directory, not an architecture, engineering, or
+            contracting firm. Content is informational and is not professional advice.
+            Always confirm permit requirements with your local jurisdiction.
+          </p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-paper/80">
-          <a href="/" className="transition hover:text-terracotta-soft">
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-paper/80"
+        >
+          <Link to="/" className="transition hover:text-terracotta-soft">
             Home
-          </a>
-          <a href="/#directory" className="transition hover:text-terracotta-soft">
+          </Link>
+          <Link to="/#directory" className="transition hover:text-terracotta-soft">
             Directory
-          </a>
-          <a href="/#claim" className="transition hover:text-terracotta-soft">
-            Claim / Apply
-          </a>
+          </Link>
+          <Link to="/adu-guide" className="transition hover:text-terracotta-soft">
+            ADU Guide
+          </Link>
+          <Link to="/handoff" className="transition hover:text-terracotta-soft">
+            Handoff
+          </Link>
+          <Link to="/who-do-i-hire" className="transition hover:text-terracotta-soft">
+            Who Do I Hire
+          </Link>
+          <Link to="/apply" className="transition hover:text-terracotta-soft">
+            Apply
+          </Link>
         </nav>
       </div>
     </footer>

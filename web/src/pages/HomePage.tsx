@@ -6,7 +6,7 @@ import { DirectorySection } from '../components/DirectorySection'
 export function HomePage() {
   return (
     <div className="min-h-svh bg-paper text-ink">
-      <SiteHeader />
+      <SiteHeader solid={false} />
       <main>
         <Hero />
         <DirectorySection />
