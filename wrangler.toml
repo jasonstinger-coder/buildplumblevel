@@ -3,14 +3,14 @@
 # Create the D1 DB once: npx wrangler d1 create bpl-directory
 # Then paste the database_id below.
 
-name = "buildplumblevel-api"
+name = "buildplumblevel"
 main = "worker/src/index.ts"
 compatibility_date = "2025-11-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "bpl-directory"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "b19bbf35-d69b-45db-930e-8eef04b37100"
 migrations_dir = "worker/migrations"
 
 [assets]
