@@ -6,3 +6,5 @@ web/dist/
 .dev.vars
 *.log
 .DS_Store
+Build_Plumb_Level.fig
+*.fig
