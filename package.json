@@ -1,0 +1,21 @@
+{
+  "name": "buildplumblevel",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Build Plumb Level â€” San Diego AECO directory (design, engineering, construction)",
+  "workspaces": [
+    "web",
+    "worker"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "dev:worker": "npm run dev -w worker",
+    "build": "npm run build -w web",
+    "preview": "npm run preview -w web",
+    "db:migrate:local": "npm run db:migrate:local -w worker",
+    "db:migrate": "npm run db:migrate -w worker"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
