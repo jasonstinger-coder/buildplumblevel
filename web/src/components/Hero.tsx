@@ -1,33 +1,21 @@
 export function Hero() {
   return (
-    <section
-      aria-labelledby="hero-brand"
-      className="relative min-h-svh overflow-hidden"
-    >
-      {/* Full-bleed drafting atmosphere */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_10%,color-mix(in_srgb,var(--color-sage)_18%,transparent),transparent_55%),radial-gradient(90%_70%_at_15%_85%,color-mix(in_srgb,var(--color-terracotta)_16%,transparent),transparent_50%),linear-gradient(160deg,#e8e2d6_0%,#f0ebe3_42%,#dfe6e1_100%)]"
-      />
-      <div aria-hidden="true" className="drafting-grid absolute inset-0 opacity-70" />
-      <div
-        aria-hidden="true"
-        className="drafting-grid-fine absolute inset-0 opacity-40 mix-blend-multiply"
-      />
-
-      {/* Diagonal construction plane */}
-      <div
-        aria-hidden="true"
-        className="absolute -right-[18%] top-[-10%] h-[120%] w-[58%] rotate-[-8deg] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-slate)_8%,transparent),color-mix(in_srgb,var(--color-slate)_2%,transparent))]"
-      />
+    <section aria-labelledby="hero-brand" className="relative min-h-svh">
+      {/* Full-bleed drafting atmosphere (clipped so text descenders stay clear) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_10%,color-mix(in_srgb,var(--color-sage)_18%,transparent),transparent_55%),radial-gradient(90%_70%_at_15%_85%,color-mix(in_srgb,var(--color-terracotta)_16%,transparent),transparent_50%),linear-gradient(160deg,#e8e2d6_0%,#f0ebe3_42%,#dfe6e1_100%)]" />
+        <div className="drafting-grid absolute inset-0 opacity-70" />
+        <div className="drafting-grid-fine absolute inset-0 opacity-40 mix-blend-multiply" />
+        <div className="absolute -right-[18%] top-[-10%] h-[120%] w-[58%] rotate-[-8deg] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-slate)_8%,transparent),color-mix(in_srgb,var(--color-slate)_2%,transparent))]" />
+      </div>
 
       <div className="relative mx-auto flex min-h-svh max-w-6xl flex-col justify-center px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-24">
-        <div className="max-w-3xl">
+        <div className="max-w-3xl overflow-visible">
           <p className="animate-fade-rise mb-6 font-display text-[0.7rem] font-semibold tracking-[0.28em] text-slate-soft uppercase">
-            San Diego County · AECO
+            San Diego County · AECO Directory
           </p>
 
-          <h1 id="hero-brand" className="animate-fade-rise-delay">
+          <h1 id="hero-brand" className="animate-fade-rise-delay overflow-visible">
             <img
               src="/brand/Logo/Full-Color.svg"
               alt="Build Plumb Level"
@@ -37,12 +25,7 @@ export function Hero() {
             />
           </h1>
 
-          <div
-            aria-hidden="true"
-            className="animate-rule-draw mt-7 h-px w-40 bg-[linear-gradient(90deg,var(--color-slate),var(--color-terracotta),var(--color-sage))]"
-          />
-
-          <p className="animate-fade-rise-late mt-7 max-w-xl font-display text-2xl leading-snug font-semibold tracking-tight text-slate-deep sm:text-3xl">
+          <p className="animate-fade-rise-late mt-8 max-w-xl overflow-visible pb-1 font-display text-2xl leading-[1.2] font-semibold text-slate-deep sm:text-3xl sm:leading-[1.2]">
             Where Design, Engineering &amp; Construction Meet.
           </p>
 
