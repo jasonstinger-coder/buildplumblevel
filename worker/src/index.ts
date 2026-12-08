@@ -630,6 +630,175 @@ async function createClaimOrApply(env: Env, request: Request): Promise<Response>
   );
 }
 
+const LICENSE_TYPES = ["AIA", "PE", "CSLB"] as const;
+const INTRO_TIMELINES = [
+  "pre-design",
+  "schematic",
+  "permit-ready",
+  "under-construction",
+] as const;
+
+async function readJson(request: Request): Promise<JsonBody | Response> {
+  try {
+    return (await request.json()) as JsonBody;
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+}
+
+async function listingExists(env: Env, firmId: string): Promise<boolean> {
+  const row = await env.DB.prepare(`SELECT id FROM listings WHERE id = ? LIMIT 1`)
+    .bind(firmId)
+    .first();
+  return Boolean(row);
+}
+
+async function createClaim(env: Env, request: Request): Promise<Response> {
+  const body = await readJson(request);
+  if (body instanceof Response) return body;
+
+  const firmId = String(body.firm_id ?? body.listing_id ?? "").trim();
+  const contactName = String(body.contact_name ?? "").trim();
+  const email = String(body.email ?? body.work_email ?? "").trim().toLowerCase();
+  const phone = String(body.phone ?? "").trim();
+  const licenseType = String(body.license_type ?? "").trim().toUpperCase();
+  const licenseNumber = String(body.license_number ?? "").trim();
+  const notes = String(body.notes ?? body.message ?? "").trim();
+
+  if (!firmId) return json({ error: "firm_id is required" }, 400);
+  if (!contactName || contactName.length < 2) {
+    return json({ error: "contact_name is required" }, 400);
+  }
+  if (!email || !normalizeEmail(email)) {
+    return json({ error: "A valid work email is required" }, 400);
+  }
+  if (phone.replace(/\D/g, "").length < 7) {
+    return json({ error: "A valid phone number is required" }, 400);
+  }
+  if (!LICENSE_TYPES.includes(licenseType as (typeof LICENSE_TYPES)[number])) {
+    return json({ error: "license_type must be AIA, PE, or CSLB" }, 400);
+  }
+  if (licenseNumber.length < 3 || licenseNumber.length > 40) {
+    return json({ error: "license_number is required" }, 400);
+  }
+  if (notes.length > 2000) {
+    return json({ error: "notes is too long (max 2000 characters)" }, 400);
+  }
+  if (!(await listingExists(env, firmId))) {
+    return json({ error: "Firm not found" }, 404);
+  }
+
+  const id = crypto.randomUUID();
+  const row = await env.DB.prepare(
+    `INSERT INTO claims (
+      id, firm_id, contact_name, email, phone, license_type, license_number, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    RETURNING id, firm_id, created_at`,
+  )
+    .bind(
+      id,
+      firmId,
+      contactName,
+      email,
+      phone,
+      licenseType,
+      licenseNumber,
+      notes || null,
+    )
+    .first<{ id: string; firm_id: string; created_at: string }>();
+
+  return json(
+    {
+      id: row?.id ?? id,
+      firm_id: row?.firm_id ?? firmId,
+      created_at: row?.created_at ?? null,
+      status: "pending",
+    },
+    201,
+  );
+}
+
+async function createIntro(env: Env, request: Request): Promise<Response> {
+  const body = await readJson(request);
+  if (body instanceof Response) return body;
+
+  const firmId = String(body.firm_id ?? body.listing_id ?? "").trim();
+  const projectAddress = String(
+    body.project_address ?? body.address ?? body.apn ?? "",
+  ).trim();
+  const scope = String(body.scope ?? "").trim();
+  const timeline = String(body.timeline ?? body.target_timeline ?? "").trim();
+  const requesterName = String(
+    body.requester_name ?? body.contact_name ?? "",
+  ).trim();
+  const requesterEmail = String(
+    body.requester_email ?? body.email ?? "",
+  )
+    .trim()
+    .toLowerCase();
+  const requesterPhone = String(body.requester_phone ?? body.phone ?? "").trim();
+
+  if (!firmId) return json({ error: "firm_id is required" }, 400);
+  if (projectAddress.length < 4) {
+    return json({ error: "project_address or APN is required" }, 400);
+  }
+  if (scope.length < 4) return json({ error: "scope is required" }, 400);
+  if (scope.length > 2000) {
+    return json({ error: "scope is too long (max 2000 characters)" }, 400);
+  }
+  if (!INTRO_TIMELINES.includes(timeline as (typeof INTRO_TIMELINES)[number])) {
+    return json(
+      {
+        error:
+          "timeline must be pre-design, schematic, permit-ready, or under-construction",
+      },
+      400,
+    );
+  }
+  if (!requesterName || requesterName.length < 2) {
+    return json({ error: "requester_name is required" }, 400);
+  }
+  if (!requesterEmail || !normalizeEmail(requesterEmail)) {
+    return json({ error: "A valid requester email is required" }, 400);
+  }
+  if (requesterPhone && requesterPhone.replace(/\D/g, "").length < 7) {
+    return json({ error: "requester_phone is not a valid phone number" }, 400);
+  }
+  if (!(await listingExists(env, firmId))) {
+    return json({ error: "Firm not found" }, 404);
+  }
+
+  const id = crypto.randomUUID();
+  const row = await env.DB.prepare(
+    `INSERT INTO project_intros (
+      id, firm_id, project_address, scope, timeline,
+      requester_name, requester_email, requester_phone
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    RETURNING id, firm_id, created_at`,
+  )
+    .bind(
+      id,
+      firmId,
+      projectAddress,
+      scope,
+      timeline,
+      requesterName,
+      requesterEmail,
+      requesterPhone || null,
+    )
+    .first<{ id: string; firm_id: string; created_at: string }>();
+
+  return json(
+    {
+      id: row?.id ?? id,
+      firm_id: row?.firm_id ?? firmId,
+      created_at: row?.created_at ?? null,
+      status: "received",
+    },
+    201,
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -677,6 +846,14 @@ export default {
 
     if (url.pathname === "/api/claim-apply" && request.method === "POST") {
       return createClaimOrApply(env, request);
+    }
+
+    if (url.pathname === "/api/claims" && request.method === "POST") {
+      return createClaim(env, request);
+    }
+
+    if (url.pathname === "/api/intros" && request.method === "POST") {
+      return createIntro(env, request);
     }
 
     return serveAssets(request, env);

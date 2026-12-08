@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ClaimApplyModal, type ClaimPrefill } from '../components/ClaimApplyModal'
+import { ClaimListingDialog } from '../components/ClaimListingDialog'
 import { PageShell } from '../components/PageShell'
 import {
   addFirmToHandoffPacket,
@@ -124,8 +124,8 @@ export function ProProfilePage({ slug, firmId }: Props) {
         <IntroDrawer
           firm={firm}
           onClose={() => setIntroOpen(false)}
-          onAdded={(projectName) => {
-            addFirmToHandoffPacket(firm, projectName)
+          onOpenHandoff={(projectAddress) => {
+            addFirmToHandoffPacket(firm, projectAddress)
             setIntroOpen(false)
             navigate(`/handoff?firm=${encodeURIComponent(firm.slug)}`)
           }}
@@ -133,23 +133,14 @@ export function ProProfilePage({ slug, firmId }: Props) {
       ) : null}
 
       {firm ? (
-        <ClaimApplyModal
+        <ClaimListingDialog
+          firm={firm}
           open={claimOpen}
           onClose={() => setClaimOpen(false)}
-          prefill={claimPrefill(firm)}
         />
       ) : null}
     </PageShell>
   )
-}
-
-function claimPrefill(firm: Listing): ClaimPrefill {
-  return {
-    kind: firm.status === 'unclaimed' ? 'claim' : 'apply',
-    listingId: firm.id,
-    firmName: firm.firm_name,
-    discipline: firm.discipline,
-  }
 }
 
 function ProfileStatus({ title, body }: { title: string; body: string }) {
@@ -547,16 +538,38 @@ function FieldNoteCard({ firm, techTags }: { firm: Listing; techTags: string[] }
   )
 }
 
+const INTRO_TIMELINES: { id: string; label: string }[] = [
+  { id: 'pre-design', label: 'Pre-design / feasibility' },
+  { id: 'schematic', label: 'Schematic / early engineering' },
+  { id: 'permit-ready', label: 'Permit package' },
+  { id: 'under-construction', label: 'Under construction / RFI phase' },
+]
+
+const introFieldClass =
+  'w-full border border-slate/20 bg-white/80 px-3 py-2.5 outline-none transition focus:border-terracotta'
+
+type IntroStatus =
+  | { type: 'idle' }
+  | { type: 'submitting' }
+  | { type: 'success'; id: string; createdAt: string | null }
+  | { type: 'error'; message: string }
+
 function IntroDrawer({
   firm,
   onClose,
-  onAdded,
+  onOpenHandoff,
 }: {
   firm: Listing
   onClose: () => void
-  onAdded: (projectName: string) => void
+  onOpenHandoff: (projectAddress: string) => void
 }) {
-  const [project, setProject] = useState('')
+  const [address, setAddress] = useState('')
+  const [scope, setScope] = useState('')
+  const [timeline, setTimeline] = useState('schematic')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [status, setStatus] = useState<IntroStatus>({ type: 'idle' })
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -566,9 +579,41 @@ function IntroDrawer({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    onAdded(project.trim() || `${firm.firm_name} intro`)
+    setStatus({ type: 'submitting' })
+    try {
+      const res = await fetch('/api/intros', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firm_id: firm.id,
+          project_address: address.trim(),
+          scope: scope.trim(),
+          timeline,
+          requester_name: name.trim(),
+          requester_email: email.trim(),
+          requester_phone: phone.trim() || undefined,
+        }),
+      })
+      const body = (await res.json().catch(() => ({}))) as {
+        id?: string
+        created_at?: string | null
+        error?: string
+      }
+      if (!res.ok) throw new Error(body.error || `Intro request failed (${res.status})`)
+      addFirmToHandoffPacket(firm, address.trim())
+      setStatus({
+        type: 'success',
+        id: body.id || 'received',
+        createdAt: body.created_at ?? null,
+      })
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Intro request failed',
+      })
+    }
   }
 
   return (
@@ -579,47 +624,151 @@ function IntroDrawer({
         className="absolute inset-0 bg-slate-deep/40"
         onClick={onClose}
       />
-      <form
-        onSubmit={onSubmit}
-        className="relative flex h-full w-full max-w-md flex-col border-l border-slate/15 bg-paper px-6 py-8 shadow-2xl"
-      >
+      <div className="relative flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-slate/15 bg-paper px-6 py-8 shadow-2xl">
         <p className="font-mono text-[0.68rem] tracking-[0.2em] text-terracotta uppercase">
           Project intro
         </p>
         <h2 className="mt-2 font-display text-2xl font-bold text-slate-deep">
           Request an intro to {firm.firm_name}
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-slate-mid">
-          This places {firm.firm_name} on your handoff packet in their discipline slot and
-          opens the team builder. It does not email the firm — unclaimed contacts stay gated
-          until they claim the listing.
-        </p>
-        <label className="mt-6 block text-sm">
-          <span className="mb-1.5 block font-medium text-slate-deep">Project name</span>
-          <input
-            value={project}
-            onChange={(event) => setProject(event.target.value)}
-            placeholder="e.g. North Park ADU"
-            autoFocus
-            className="w-full border border-slate/20 bg-white/70 px-3 py-2.5 outline-none transition focus:border-terracotta"
-          />
-        </label>
-        <div className="mt-auto flex flex-wrap gap-3 pt-6">
-          <button
-            type="submit"
-            className="bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
-          >
-            Add to handoff packet
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="border border-slate/25 px-5 py-3 text-sm font-semibold text-slate transition hover:border-terracotta hover:text-terracotta"
-          >
-            Cancel
-          </button>
-        </div>
-      </form>
+        {status.type === 'success' ? (
+          <div className="mt-6 border border-sage/30 bg-sage/10 px-4 py-5">
+            <p className="font-display text-lg font-semibold text-sage-deep">
+              Intro request received
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-mid">
+              {firm.firm_name} is on your handoff packet, and the request is saved. This
+              does not email the firm.
+            </p>
+            <dl className="mt-4 space-y-1 text-sm text-slate-deep">
+              <div className="flex justify-between gap-4">
+                <dt className="text-slate-soft">Reference</dt>
+                <dd className="font-mono text-xs">{status.id.slice(0, 8)}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-slate-soft">Recorded</dt>
+                <dd>{status.createdAt ? formatStamp(status.createdAt) : 'Just now'}</dd>
+              </div>
+            </dl>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenHandoff(address.trim())}
+                className="bg-slate px-4 py-2.5 text-sm font-semibold text-paper transition hover:bg-slate-deep"
+              >
+                Open handoff packet
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="border border-slate/25 px-4 py-2.5 text-sm font-semibold text-slate transition hover:border-terracotta hover:text-terracotta"
+              >
+                Stay on profile
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form className="mt-6 flex flex-1 flex-col" onSubmit={onSubmit}>
+            <p className="text-sm leading-relaxed text-slate-mid">
+              Tell us the parcel and who to reach. The request is stored with this firm
+              and the handoff packet is pre-selected.
+            </p>
+            <label className="mt-5 block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">
+                Project address or APN
+              </span>
+              <input
+                required
+                autoFocus
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+                placeholder="Street address or assessor parcel number"
+                className={introFieldClass}
+              />
+            </label>
+            <label className="mt-4 block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">Scope</span>
+              <textarea
+                required
+                rows={4}
+                value={scope}
+                onChange={(event) => setScope(event.target.value)}
+                placeholder="ADU, structural remodel, septic, grading…"
+                className="w-full resize-y border border-slate/20 bg-white/80 px-3 py-2.5 outline-none transition focus:border-terracotta"
+              />
+            </label>
+            <label className="mt-4 block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">Target timeline</span>
+              <select
+                value={timeline}
+                onChange={(event) => setTimeline(event.target.value)}
+                className={introFieldClass}
+              >
+                {INTRO_TIMELINES.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="mt-4 block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">Your name</span>
+              <input
+                required
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className={introFieldClass}
+              />
+            </label>
+            <label className="mt-4 block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">Email</span>
+              <input
+                required
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className={introFieldClass}
+              />
+            </label>
+            <label className="mt-4 block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-deep">Phone</span>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                className={introFieldClass}
+              />
+            </label>
+            {status.type === 'error' ? (
+              <p className="mt-4 border border-terracotta/30 bg-terracotta/10 px-3 py-2 text-sm text-terracotta-deep">
+                {status.message}
+              </p>
+            ) : null}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="submit"
+                disabled={status.type === 'submitting'}
+                className="bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep disabled:opacity-60"
+              >
+                {status.type === 'submitting' ? 'Sending…' : 'Submit intro request'}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="border border-slate/25 px-5 py-3 text-sm font-semibold text-slate transition hover:border-terracotta hover:text-terracotta"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </div>
   )
+}
+
+function formatStamp(value: string): string {
+  const parsed = new Date(value.includes('T') ? value : `${value.replace(' ', 'T')}Z`)
+  if (Number.isNaN(parsed.getTime())) return value
+  return parsed.toLocaleString()
 }
