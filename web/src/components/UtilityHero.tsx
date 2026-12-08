@@ -18,7 +18,7 @@ export function UtilityHero({ eyebrow, title, lede, actions }: Props) {
         <p className="font-display text-[0.7rem] font-semibold tracking-[0.28em] text-slate-soft uppercase">
           {eyebrow}
         </p>
-        <h1 className="mt-4 max-w-3xl font-display text-3xl leading-[1.15] font-bold tracking-tight text-slate-deep sm:text-4xl sm:leading-[1.12]">
+        <h1 className="mt-4 max-w-3xl overflow-visible pb-1 font-display text-3xl leading-[1.15] font-bold tracking-tight text-slate-deep sm:text-4xl">
           {title}
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-mid sm:text-lg">

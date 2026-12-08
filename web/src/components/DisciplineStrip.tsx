@@ -29,7 +29,7 @@ export function DisciplineStrip() {
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
         <h2
           id="disciplines-heading"
-          className="font-display text-2xl font-bold tracking-tight sm:text-3xl"
+          className="overflow-visible pb-1 font-display text-2xl leading-[1.15] font-bold tracking-tight sm:text-3xl"
         >
           One directory. Three disciplines. Zero friction.
         </h2>
@@ -55,7 +55,7 @@ export function DisciplineStrip() {
           id="claim"
           className="mt-16 border border-paper/15 bg-slate px-6 py-8 sm:px-8"
         >
-          <h3 className="font-display text-xl font-semibold">
+          <h3 className="overflow-visible pb-1 font-display text-xl leading-[1.15] font-semibold">
             Claim your listing or apply to be listed
           </h3>
           <p className="mt-2 max-w-xl text-sm text-paper/70">

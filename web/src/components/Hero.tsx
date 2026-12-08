@@ -15,7 +15,7 @@ export function Hero() {
             San Diego County · AECO Directory
           </p>
 
-          <h1 id="hero-brand" className="animate-fade-rise-delay overflow-visible">
+          <h1 id="hero-brand" className="animate-fade-rise-delay overflow-visible pb-1 leading-[1.15]">
             <img
               src="/brand/Logo/Full-Color.svg"
               alt="Build Plumb Level"
@@ -25,7 +25,7 @@ export function Hero() {
             />
           </h1>
 
-          <p className="animate-fade-rise-late mt-8 max-w-xl overflow-visible py-1 font-display text-2xl leading-[1.35] font-semibold text-slate-deep sm:text-3xl sm:leading-[1.35]">
+          <p className="animate-fade-rise-late mt-8 max-w-xl overflow-visible pb-1 font-display text-2xl leading-[1.15] font-semibold text-slate-deep sm:text-3xl">
             Where Design, Engineering &amp; Construction Meet.
           </p>
 
