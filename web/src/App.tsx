@@ -4,6 +4,7 @@ import { AduGuidePage } from './pages/AduGuidePage'
 import { HandoffPage } from './pages/HandoffPage'
 import { WhoDoIHirePage } from './pages/WhoDoIHirePage'
 import { ApplyPage } from './pages/ApplyPage'
+import { PermitCheatSheetPage } from './pages/PermitCheatSheetPage'
 import { ProProfilePage } from './pages/ProProfilePage'
 import { PageShell } from './components/PageShell'
 import { Link } from './lib/router'
@@ -30,6 +31,7 @@ function Routes() {
 
   if (path === '/' || path === '') return <HomePage />
   if (path === '/adu-guide') return <AduGuidePage />
+  if (path === '/permit-cheat-sheet') return <PermitCheatSheetPage />
   if (path === '/handoff' || path === '/resources') return <HandoffPage />
   if (path === '/who-do-i-hire') return <WhoDoIHirePage />
   if (path === '/apply') return <ApplyPage />

@@ -73,35 +73,105 @@ export function AduGuidePage() {
   return (
     <PageShell>
       <UtilityHero
-        eyebrow="San Diego County · Municipal & AB 1332 resource"
-        title={
-          <>
-            The San Diego Pre-Approved
-            <br className="hidden sm:block" /> ADU Reality Check.
-          </>
-        }
-        lede="Free County of San Diego, Chula Vista, and Encinitas standard plans give you a head start—not a permit-ready set. Here is what is included vs. what local pros still have to engineer."
+        eyebrow="San Diego County · Pre-design reference"
+        title="San Diego ADU & AB 1332 Guide"
+        lede="A practical check before design starts: City of San Diego DSD versus County PDS, what an AB 1332 pre-approved plan actually covers, and when Coastal Overlay or a WUI fire zone changes the team you need."
         actions={
           <>
-            <a
-              href="#permit-matrix"
+            <Link
+              to="/?discipline=Build&q=ADU#directory"
               className="bg-slate px-5 py-3 text-sm font-semibold tracking-wide text-paper transition hover:bg-slate-deep"
             >
-              View permit matrix
-            </a>
+              ADU architects
+            </Link>
             <Link
-              to="/?discipline=Plumb&q=ADU#directory"
+              to="/?discipline=Plumb&q=Structural#directory"
               className="border border-slate/30 px-5 py-3 text-sm font-semibold tracking-wide text-slate transition hover:border-terracotta hover:text-terracotta"
             >
-              Find Your Engineer &amp; Builder
+              Structural engineers
+            </Link>
+            <Link
+              to="/handoff"
+              className="border border-slate/30 px-5 py-3 text-sm font-semibold tracking-wide text-slate transition hover:border-terracotta hover:text-terracotta"
+            >
+              Open handoff tools
             </Link>
           </>
         }
       />
 
+      <section className="relative overflow-hidden border-b border-slate/15">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="drafting-grid absolute inset-0 opacity-35" />
+        </div>
+        <div className="relative mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+          <p className="font-mono text-[0.7rem] tracking-[0.22em] text-slate-soft uppercase">
+            01 / Pick the counter first
+          </p>
+          <h2 className="mt-3 font-display text-2xl font-bold text-slate-deep sm:text-3xl">
+            City DSD and County PDS are not the same ADU path
+          </h2>
+          <div className="mt-8 grid gap-5 lg:grid-cols-2">
+            <article className="border border-slate/15 bg-white/70 px-5 py-6">
+              <p className="font-mono text-[0.65rem] tracking-[0.18em] text-terracotta uppercase">
+                City of San Diego DSD
+              </p>
+              <h3 className="mt-2 font-display text-xl font-semibold text-slate-deep">
+                Inside city limits
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm leading-relaxed text-slate-mid">
+                <li>Development Services is the building counter, including ADU and junior ADU pathways.</li>
+                <li>AB 1332 pre-approved plans can shorten review for a qualifying detached ADU. They do not replace a site plan.</li>
+                <li>Coastal Overlay inside the city still needs the local coastal program checked before the set is locked.</li>
+                <li>Sewer is typical. Septic is the exception, not the starting assumption.</li>
+              </ul>
+            </article>
+            <article className="border border-slate/15 bg-white/70 px-5 py-6">
+              <p className="font-mono text-[0.65rem] tracking-[0.18em] text-sage-deep uppercase">
+                County of San Diego PDS
+              </p>
+              <h3 className="mt-2 font-display text-xl font-semibold text-slate-deep">
+                Unincorporated county
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm leading-relaxed text-slate-mid">
+                <li>Planning &amp; Development Services reviews the building package. County standard ADU layouts are a head start.</li>
+                <li>No sewer usually means County DEHQ OWTS — percolation and septic clearance before the foundation design.</li>
+                <li>East county and mountain parcels more often sit in a WUI fire zone. Fuel modification belongs in the first site note.</li>
+                <li>Grading, access, and well or water service can gate the ADU even when the floor plan is pre-approved.</li>
+              </ul>
+            </article>
+          </div>
+
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <article className="border border-terracotta/30 bg-terracotta/8 px-5 py-6">
+              <h3 className="font-display text-lg font-semibold text-slate-deep">
+                Coastal Overlay trigger
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-mid">
+                If the parcel is in the Coastal Zone, a coastal development permit or a
+                documented exemption can sit in front of the building permit. La Jolla,
+                Solana Beach, Encinitas, Carlsbad, Del Mar, and parts of the city shoreline
+                are the usual screens. Confirm the map before you promise a standard-plan schedule.
+              </p>
+            </article>
+            <article className="border border-sage/40 bg-sage/10 px-5 py-6">
+              <h3 className="font-display text-lg font-semibold text-slate-deep">
+                WUI fire zone trigger
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-mid">
+                A wildland-urban interface or high fire hazard severity zone adds ignition-resistant
+                construction, defensible space, and often a fire-district review. Descanso, Ramona,
+                Alpine, Julian, and other rural county sites should be screened before the
+                architectural background is treated as final.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
         <p className="font-mono text-[0.7rem] tracking-[0.22em] text-slate-soft uppercase">
-          01 / Start with the right scope
+          02 / AB 1332 pre-approved plans
         </p>
         <h2 className="mt-3 font-display text-2xl font-bold text-slate-deep sm:text-3xl">
           Standard plan ≠ site approval
@@ -152,7 +222,7 @@ export function AduGuidePage() {
       >
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <p className="font-mono text-[0.7rem] tracking-[0.22em] text-paper/55 uppercase">
-            02 / Know your permit counter
+            03 / Know your permit counter
           </p>
           <h2 className="mt-3 font-display text-2xl font-bold sm:text-3xl">
             San Diego jurisdiction permit matrix
@@ -202,27 +272,34 @@ export function AduGuidePage() {
 
       <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
         <p className="font-mono text-[0.7rem] tracking-[0.22em] text-slate-soft uppercase">
-          03 / From standard plan to your site
+          04 / From standard plan to your site
         </p>
         <h2 className="mt-3 max-w-2xl font-display text-2xl font-bold text-slate-deep sm:text-3xl">
-          Have a pre-approved plan set? Match with an ADU completion team.
+          Have a pre-approved plan set? Match it with the ADU team.
         </h2>
         <p className="mt-3 max-w-xl text-slate-mid">
-          Bring your plans. Find the local expertise to complete the site-specific package—
-          structural (Plumb) and builders (Level) who already work these counters.
+          Start with architects who take ADU work, then a structural engineer for the
+          site-specific calcs. The handoff packet is where those two sit beside civil, OWTS,
+          and the builder.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
-            to="/?discipline=Plumb&q=ADU#directory"
+            to="/?discipline=Build&q=ADU#directory"
             className="bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
           >
-            Find Your Engineer &amp; Builder →
+            ADU architects
+          </Link>
+          <Link
+            to="/?discipline=Plumb&q=Structural#directory"
+            className="border border-slate/25 px-5 py-3 text-sm font-semibold text-slate transition hover:border-terracotta hover:text-terracotta"
+          >
+            Structural engineers
           </Link>
           <Link
             to="/handoff"
             className="border border-slate/25 px-5 py-3 text-sm font-semibold text-slate transition hover:border-terracotta hover:text-terracotta"
           >
-            Handoff tools
+            Open handoff tools
           </Link>
         </div>
         <p className="mt-8 text-xs text-slate-soft">

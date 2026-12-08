@@ -21,32 +21,39 @@ export function SiteHeader({ solid = false }: Props) {
         >
           Build Plumb Level
         </Link>
-        <nav
-          aria-label="Primary"
-          className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm font-medium text-slate-deep/80 sm:gap-x-5"
-        >
-          <Link to="/#directory" className="transition hover:text-terracotta">
-            Directory
-          </Link>
-          <Link to="/adu-guide" className="transition hover:text-terracotta">
-            ADU Guide
-          </Link>
-          <Link to="/handoff" className="hidden transition hover:text-terracotta sm:inline">
-            Handoff
-          </Link>
-          <Link
-            to="/who-do-i-hire"
-            className="hidden transition hover:text-terracotta md:inline"
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          <nav
+            aria-label="Primary"
+            className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-sm font-medium text-slate-deep/80 sm:gap-x-4"
           >
-            Who Do I Hire
-          </Link>
-          <Link
-            to="/apply"
-            className="border border-slate/25 bg-paper/70 px-3.5 py-1.5 text-slate-deep backdrop-blur-sm transition hover:border-terracotta hover:text-terracotta"
-          >
-            Apply
-          </Link>
-        </nav>
+            <Link to="/#directory" className="transition hover:text-terracotta">
+              Directory
+            </Link>
+            <Link to="/adu-guide" className="transition hover:text-terracotta">
+              SD ADU Guide
+            </Link>
+            <Link to="/handoff" className="transition hover:text-terracotta">
+              Handoff Tools
+            </Link>
+            <Link to="/permit-cheat-sheet" className="transition hover:text-terracotta">
+              Permit Cheat Sheet
+            </Link>
+          </nav>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/handoff"
+              className="border border-slate/25 bg-paper/70 px-3 py-1.5 text-sm font-semibold text-slate-deep backdrop-blur-sm transition hover:border-terracotta hover:text-terracotta"
+            >
+              Find a Team
+            </Link>
+            <Link
+              to="/apply"
+              className="bg-terracotta px-3 py-1.5 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
+            >
+              Apply to List
+            </Link>
+          </div>
+        </div>
       </div>
     </header>
   )

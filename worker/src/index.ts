@@ -392,10 +392,12 @@ async function queryPublicListings(
     query += ` AND (
       lower(firm_name) LIKE ? OR
       lower(COALESCE(specialty, '')) LIKE ? OR
-      lower(COALESCE(city, '')) LIKE ?
+      lower(COALESCE(city, '')) LIKE ? OR
+      lower(COALESCE(zone_tags, '')) LIKE ? OR
+      lower(COALESCE(tech_stack, '')) LIKE ?
     )`;
     const like = `%${q}%`;
-    binds.push(like, like, like);
+    binds.push(like, like, like, like, like);
   }
 
   if (specialty) {
@@ -799,6 +801,90 @@ async function createIntro(env: Env, request: Request): Promise<Response> {
   );
 }
 
+const APPLY_DISCIPLINES = ["Build", "Plumb", "Level"] as const;
+
+async function createApplication(env: Env, request: Request): Promise<Response> {
+  const body = await readJson(request);
+  if (body instanceof Response) return body;
+
+  const firmName = String(body.firm_name ?? "").trim();
+  const disciplineRaw = String(body.discipline ?? "").trim();
+  const discipline =
+    disciplineRaw.charAt(0).toUpperCase() + disciplineRaw.slice(1).toLowerCase();
+  const city = String(body.city ?? "").trim();
+  const licenseType = String(body.license_type ?? "").trim().toUpperCase();
+  const licenseNumber = String(body.license_number ?? body.license ?? "").trim();
+  const website = String(body.website_url ?? body.website ?? "").trim();
+  const contactName = String(body.contact_name ?? "").trim();
+  const email = String(body.email ?? body.work_email ?? "").trim().toLowerCase();
+  const phone = String(body.phone ?? "").trim();
+  const techStack = parseJsonArray(body.tech_stack ?? body.tech_stacks);
+  const notes = String(body.notes ?? "").trim();
+
+  if (!firmName || firmName.length < 2) {
+    return json({ error: "firm_name is required" }, 400);
+  }
+  if (!APPLY_DISCIPLINES.includes(discipline as (typeof APPLY_DISCIPLINES)[number])) {
+    return json({ error: "discipline must be Build, Plumb, or Level" }, 400);
+  }
+  if (city.length < 2) return json({ error: "city is required" }, 400);
+  if (!LICENSE_TYPES.includes(licenseType as (typeof LICENSE_TYPES)[number])) {
+    return json({ error: "license_type must be AIA, PE, or CSLB" }, 400);
+  }
+  if (licenseNumber.length < 3 || licenseNumber.length > 40) {
+    return json({ error: "license_number is required" }, 400);
+  }
+  if (!website || !/^https?:\/\/.+\..+/.test(website)) {
+    return json({ error: "A valid website_url is required" }, 400);
+  }
+  if (!contactName || contactName.length < 2) {
+    return json({ error: "contact_name is required" }, 400);
+  }
+  if (!email || !normalizeEmail(email)) {
+    return json({ error: "A valid work email is required" }, 400);
+  }
+  if (phone.replace(/\D/g, "").length < 7) {
+    return json({ error: "A valid phone number is required" }, 400);
+  }
+  if (notes.length > 2000) {
+    return json({ error: "notes is too long (max 2000 characters)" }, 400);
+  }
+
+  const id = crypto.randomUUID();
+  const row = await env.DB.prepare(
+    `INSERT INTO firm_applications (
+      id, firm_name, discipline, city, license_type, license_number, website,
+      tech_stack, contact_name, email, phone, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    RETURNING id, created_at`,
+  )
+    .bind(
+      id,
+      firmName,
+      discipline,
+      city,
+      licenseType,
+      licenseNumber,
+      website,
+      techStack.length ? JSON.stringify(techStack) : null,
+      contactName,
+      email,
+      phone,
+      notes || null,
+    )
+    .first<{ id: string; created_at: string }>();
+
+  return json(
+    {
+      id: row?.id ?? id,
+      created_at: row?.created_at ?? null,
+      status: "pending",
+      firm_name: firmName,
+    },
+    201,
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -854,6 +940,10 @@ export default {
 
     if (url.pathname === "/api/intros" && request.method === "POST") {
       return createIntro(env, request);
+    }
+
+    if (url.pathname === "/api/apply" && request.method === "POST") {
+      return createApplication(env, request);
     }
 
     return serveAssets(request, env);

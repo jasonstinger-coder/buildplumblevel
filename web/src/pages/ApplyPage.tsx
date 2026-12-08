@@ -24,16 +24,18 @@ const ZONE_OPTIONS = ['ADUs', 'Coastal Overlay', 'WUI', 'Hillside']
 type Status =
   | { type: 'idle' }
   | { type: 'submitting' }
-  | { type: 'success'; id: string }
+  | { type: 'success'; id: string; createdAt: string | null }
   | { type: 'error'; message: string }
 
 export function ApplyPage() {
   const [firmName, setFirmName] = useState('')
   const [discipline, setDiscipline] = useState('')
+  const [city, setCity] = useState('')
   const [contactName, setContactName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [websiteUrl, setWebsiteUrl] = useState('')
+  const [licenseType, setLicenseType] = useState('PE')
   const [license, setLicense] = useState('')
   const [collaborators, setCollaborators] = useState('')
   const [notes, setNotes] = useState('')
@@ -49,31 +51,40 @@ export function ApplyPage() {
     event.preventDefault()
     setStatus({ type: 'submitting' })
     try {
-      const res = await fetch('/api/claim-apply', {
+      const res = await fetch('/api/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          kind: 'apply',
           firm_name: firmName.trim(),
-          discipline: discipline.trim() || undefined,
+          discipline: discipline.trim(),
+          city: city.trim(),
+          license_type: licenseType,
+          license_number: license.trim(),
+          website_url: websiteUrl.trim(),
           contact_name: contactName.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          website_url: websiteUrl.trim(),
+          tech_stack: techStack,
           notes: [
-            license.trim() ? `License: ${license.trim()}` : '',
             collaborators.trim() ? `Preferred collaborators: ${collaborators.trim()}` : '',
+            zoneTags.length ? `Zones: ${zoneTags.join(', ')}` : '',
             notes.trim(),
           ]
             .filter(Boolean)
             .join('\n'),
-          tech_stack: techStack,
-          zone_tags: zoneTags,
         }),
       })
-      const body = (await res.json().catch(() => ({}))) as { id?: string; error?: string }
+      const body = (await res.json().catch(() => ({}))) as {
+        id?: string
+        created_at?: string | null
+        error?: string
+      }
       if (!res.ok) throw new Error(body.error || `Submission failed (${res.status})`)
-      setStatus({ type: 'success', id: body.id || 'received' })
+      setStatus({
+        type: 'success',
+        id: body.id || 'received',
+        createdAt: body.created_at ?? null,
+      })
     } catch (err) {
       setStatus({
         type: 'error',
@@ -142,8 +153,10 @@ export function ApplyPage() {
                 Application received
               </p>
               <p className="mt-3 text-sm leading-relaxed text-paper/75">
-                Thanks — we queued <strong>{firmName}</strong> for verification (ref{' '}
-                <code className="text-xs">{status.id.slice(0, 8)}</code>).
+                Thanks — we saved <strong>{firmName}</strong> for review (ref{' '}
+                <code className="text-xs">{status.id.slice(0, 8)}</code>
+                {status.createdAt ? ` · ${status.createdAt} UTC` : ''}). The firm is not
+                live in the directory until verification.
               </p>
               <Link
                 to="/#directory"
@@ -167,20 +180,32 @@ export function ApplyPage() {
                 />
               </label>
 
-              <label className="block text-sm">
-                <span className="mb-1.5 block font-medium">Primary discipline</span>
-                <select
-                  required
-                  value={discipline}
-                  onChange={(e) => setDiscipline(e.target.value)}
-                  className="w-full border border-paper/20 bg-slate-deep px-3 py-2.5 text-paper outline-none transition focus:border-terracotta"
-                >
-                  <option value="">Select…</option>
-                  <option value="Build">Build — Architect / Designer</option>
-                  <option value="Plumb">Plumb — Engineer</option>
-                  <option value="Level">Level — Builder / GC</option>
-                </select>
-              </label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm">
+                  <span className="mb-1.5 block font-medium">Primary discipline</span>
+                  <select
+                    required
+                    value={discipline}
+                    onChange={(e) => setDiscipline(e.target.value)}
+                    className="w-full border border-paper/20 bg-slate-deep px-3 py-2.5 text-paper outline-none transition focus:border-terracotta"
+                  >
+                    <option value="">Select…</option>
+                    <option value="Build">Build — Architect / Designer</option>
+                    <option value="Plumb">Plumb — Engineer</option>
+                    <option value="Level">Level — Builder / GC</option>
+                  </select>
+                </label>
+                <label className="block text-sm">
+                  <span className="mb-1.5 block font-medium">City</span>
+                  <input
+                    required
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="San Diego"
+                    className="w-full border border-paper/20 bg-slate-deep px-3 py-2.5 text-paper outline-none transition focus:border-terracotta"
+                  />
+                </label>
+              </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm">
@@ -193,13 +218,25 @@ export function ApplyPage() {
                   />
                 </label>
                 <label className="block text-sm">
-                  <span className="mb-1.5 block font-medium">Active CA license #</span>
-                  <input
-                    value={license}
-                    onChange={(e) => setLicense(e.target.value)}
-                    placeholder="AIA / PE / CSLB"
-                    className="w-full border border-paper/20 bg-slate-deep px-3 py-2.5 outline-none transition focus:border-terracotta"
-                  />
+                  <span className="mb-1.5 block font-medium">California license</span>
+                  <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+                    <select
+                      value={licenseType}
+                      onChange={(e) => setLicenseType(e.target.value)}
+                      className="border border-paper/20 bg-slate-deep px-2 py-2.5 text-paper outline-none transition focus:border-terracotta"
+                    >
+                      <option value="AIA">AIA</option>
+                      <option value="PE">PE</option>
+                      <option value="CSLB">CSLB</option>
+                    </select>
+                    <input
+                      required
+                      value={license}
+                      onChange={(e) => setLicense(e.target.value)}
+                      placeholder="License number"
+                      className="w-full border border-paper/20 bg-slate-deep px-3 py-2.5 outline-none transition focus:border-terracotta"
+                    />
+                  </div>
                 </label>
               </div>
 

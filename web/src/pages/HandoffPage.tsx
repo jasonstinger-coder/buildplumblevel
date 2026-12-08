@@ -244,6 +244,7 @@ export function HandoffPage() {
   const [error, setError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [hydrated, setHydrated] = useState(false)
+  const [focusSlot, setFocusSlot] = useState<HandoffSlotId | null>(null)
   const firmQueryApplied = useRef(false)
 
   useEffect(() => {
@@ -286,13 +287,27 @@ export function HandoffPage() {
   useEffect(() => {
     if (!options || firmQueryApplied.current) return
     firmQueryApplied.current = true
-    const firm = new URLSearchParams(window.location.search).get('firm')
-    if (!firm) return
-    const listing = options.listings.find((row) => row.slug === firm || row.id === firm)
-    if (!listing) return
-    const slot = primaryHandoffSlot(listing)
-    if (!slot) return
-    setSelections((prev) => ({ ...prev, [slot]: listing.slug }))
+    const params = new URLSearchParams(window.location.search)
+    const firm = params.get('firm')
+    if (firm) {
+      const listing = options.listings.find((row) => row.slug === firm || row.id === firm)
+      const slot = listing ? primaryHandoffSlot(listing) : null
+      if (listing && slot) {
+        setSelections((prev) => ({ ...prev, [slot]: listing.slug }))
+      }
+    }
+    const requested = params.get('slot')
+    const known = options.slot_order.includes(requested as HandoffSlotId)
+    if (requested && known) {
+      const slotId = requested as HandoffSlotId
+      setFocusSlot(slotId)
+      requestAnimationFrame(() => {
+        document.getElementById(`handoff-slot-${slotId}`)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        })
+      })
+    }
   }, [options])
 
   const listingsBySlug = useMemo(() => {
@@ -527,10 +542,12 @@ export function HandoffPage() {
                       ? listingsBySlug.get(selectedSlug)
                       : undefined
                     const emphasize =
-                      slotId === 'plumb_dehq_owts' && highlightOwts
+                      slotId === focusSlot ||
+                      (slotId === 'plumb_dehq_owts' && highlightOwts)
                     return (
                       <div
                         key={slotId}
+                        id={`handoff-slot-${slotId}`}
                         className={`border px-4 py-4 ${
                           emphasize
                             ? 'border-terracotta bg-terracotta/8 ring-1 ring-terracotta/30'

@@ -29,16 +29,19 @@ export function SiteFooter() {
             Directory
           </Link>
           <Link to="/adu-guide" className="transition hover:text-terracotta-soft">
-            ADU Guide
+            SD ADU Guide
           </Link>
           <Link to="/handoff" className="transition hover:text-terracotta-soft">
-            Handoff
+            Handoff Tools
+          </Link>
+          <Link to="/permit-cheat-sheet" className="transition hover:text-terracotta-soft">
+            Permit Cheat Sheet
           </Link>
           <Link to="/who-do-i-hire" className="transition hover:text-terracotta-soft">
             Who Do I Hire
           </Link>
           <Link to="/apply" className="transition hover:text-terracotta-soft">
-            Apply
+            Apply to List
           </Link>
         </nav>
       </div>
