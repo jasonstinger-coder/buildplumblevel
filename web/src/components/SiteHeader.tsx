@@ -29,6 +29,9 @@ export function SiteHeader({ solid = false }: Props) {
             <Link to="/#directory" className="transition hover:text-terracotta">
               Directory
             </Link>
+            <Link to="/how-it-works" className="transition hover:text-terracotta">
+              How It Works
+            </Link>
             <Link to="/adu-guide" className="transition hover:text-terracotta">
               SD ADU Guide
             </Link>

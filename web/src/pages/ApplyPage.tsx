@@ -31,6 +31,8 @@ export function ApplyPage() {
   const [firmName, setFirmName] = useState('')
   const [discipline, setDiscipline] = useState('')
   const [city, setCity] = useState('')
+  const [neighborhood, setNeighborhood] = useState('')
+  const [serviceArea, setServiceArea] = useState('')
   const [contactName, setContactName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -41,7 +43,28 @@ export function ApplyPage() {
   const [notes, setNotes] = useState('')
   const [techStack, setTechStack] = useState<string[]>([])
   const [zoneTags, setZoneTags] = useState<string[]>([])
+  const [step, setStep] = useState<1 | 2 | 3>(1)
   const [status, setStatus] = useState<Status>({ type: 'idle' })
+
+  const steps = [
+    { id: 1 as const, label: 'Firm & license' },
+    { id: 2 as const, label: 'Tech stack & zones' },
+    { id: 3 as const, label: 'Preferred partners' },
+  ]
+
+  function stepOneReady() {
+    return (
+      firmName.trim().length >= 2 &&
+      discipline.trim().length > 0 &&
+      city.trim().length >= 2 &&
+      neighborhood.trim().length >= 2 &&
+      contactName.trim().length >= 2 &&
+      license.trim().length >= 3 &&
+      /^https?:\/\/.+\..+/.test(websiteUrl.trim()) &&
+      email.includes('@') &&
+      phone.replace(/\D/g, '').length >= 7
+    )
+  }
 
   function toggle(list: string[], value: string, setter: (next: string[]) => void) {
     setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
@@ -49,6 +72,28 @@ export function ApplyPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
+    if (step < 3) {
+      if (step === 1 && !stepOneReady()) {
+        setStatus({
+          type: 'error',
+          message:
+            'Add the firm, city, neighborhood, license, website, and contact details before continuing.',
+        })
+        return
+      }
+      setStatus({ type: 'idle' })
+      setStep((current) => (current === 1 ? 2 : 3))
+      return
+    }
+    if (!stepOneReady()) {
+      setStep(1)
+      setStatus({
+        type: 'error',
+        message:
+          'Add the firm, city, neighborhood, license, website, and contact details before continuing.',
+      })
+      return
+    }
     setStatus({ type: 'submitting' })
     try {
       const res = await fetch('/api/apply', {
@@ -66,6 +111,8 @@ export function ApplyPage() {
           phone: phone.trim(),
           tech_stack: techStack,
           notes: [
+            neighborhood.trim() ? `Neighborhood: ${neighborhood.trim()}` : '',
+            serviceArea.trim() ? `Service area: ${serviceArea.trim()}` : '',
             collaborators.trim() ? `Preferred collaborators: ${collaborators.trim()}` : '',
             zoneTags.length ? `Zones: ${zoneTags.join(', ')}` : '',
             notes.trim(),
@@ -133,11 +180,17 @@ export function ApplyPage() {
               Your firm, technical standards, and trusted local partners. Submission is an
               application for review—not confirmation of directory approval.
             </p>
-            <ul className="mt-6 space-y-2 text-sm text-paper/65">
-              <li>01 · Firm &amp; license</li>
-              <li>02 · Tech stack &amp; zones</li>
-              <li>03 · Preferred partners</li>
-            </ul>
+            <ol className="mt-6 space-y-2 text-sm">
+              {steps.map((item) => (
+                <li
+                  key={item.id}
+                  className={item.id === step ? 'text-paper' : 'text-paper/50'}
+                >
+                  0{item.id} · {item.label}
+                  {item.id < step ? ' · complete' : item.id === step ? ' · current step' : ''}
+                </li>
+              ))}
+            </ol>
             <p className="mt-8 text-sm text-paper/55">
               Already listed?{' '}
               <Link to="/#claim" className="text-terracotta-soft underline-offset-2 hover:underline">
@@ -170,6 +223,12 @@ export function ApplyPage() {
               onSubmit={onSubmit}
               className="space-y-4 border border-paper/15 bg-slate px-5 py-6 sm:px-6"
             >
+              <p className="font-mono text-[0.68rem] tracking-[0.18em] text-terracotta-soft uppercase">
+                0{step} / {steps[step - 1].label}
+              </p>
+
+              {step === 1 ? (
+                <>
               <label className="block text-sm">
                 <span className="mb-1.5 block font-medium">Firm name</span>
                 <input
@@ -202,6 +261,28 @@ export function ApplyPage() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="San Diego"
+                    className="w-full border border-paper/20 bg-slate-deep px-3 py-2.5 text-paper outline-none transition focus:border-terracotta"
+                  />
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm">
+                  <span className="mb-1.5 block font-medium">Neighborhood</span>
+                  <input
+                    required
+                    value={neighborhood}
+                    onChange={(e) => setNeighborhood(e.target.value)}
+                    placeholder="Encinitas"
+                    className="w-full border border-paper/20 bg-slate-deep px-3 py-2.5 text-paper outline-none transition focus:border-terracotta"
+                  />
+                </label>
+                <label className="block text-sm">
+                  <span className="mb-1.5 block font-medium">Service area</span>
+                  <input
+                    value={serviceArea}
+                    onChange={(e) => setServiceArea(e.target.value)}
+                    placeholder="North County coastal"
                     className="w-full border border-paper/20 bg-slate-deep px-3 py-2.5 text-paper outline-none transition focus:border-terracotta"
                   />
                 </label>
@@ -273,7 +354,11 @@ export function ApplyPage() {
                   />
                 </label>
               </div>
+                </>
+              ) : null}
 
+              {step === 2 ? (
+                <>
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">CAD / BIM tools</legend>
                 <div className="flex flex-wrap gap-2">
@@ -313,7 +398,11 @@ export function ApplyPage() {
                   ))}
                 </div>
               </fieldset>
+                </>
+              ) : null}
 
+              {step === 3 ? (
+                <>
               <label className="block text-sm">
                 <span className="mb-1.5 block font-medium">Preferred local collaborators</span>
                 <input
@@ -334,21 +423,56 @@ export function ApplyPage() {
                 />
               </label>
 
+                </>
+              ) : null}
+
               {status.type === 'error' ? (
                 <p className="border border-terracotta/40 bg-terracotta/15 px-3 py-2 text-sm text-terracotta-soft">
                   {status.message}
                 </p>
               ) : null}
 
-              <button
-                type="submit"
-                disabled={status.type === 'submitting'}
-                className="w-full bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep disabled:opacity-60"
-              >
-                {status.type === 'submitting'
-                  ? 'Submitting…'
-                  : 'Submit application for verification →'}
-              </button>
+              <div className="flex flex-wrap gap-3">
+                {step > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setStep((current) => (current === 1 ? 1 : ((current - 1) as 1 | 2 | 3)))}
+                    className="border border-paper/25 px-5 py-3 text-sm font-semibold text-paper transition hover:border-paper"
+                  >
+                    Back
+                  </button>
+                ) : null}
+                {step < 3 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (step === 1 && !stepOneReady()) {
+                        setStatus({
+                          type: 'error',
+                          message:
+                            'Add the firm, city, neighborhood, license, website, and contact details before continuing.',
+                        })
+                        return
+                      }
+                      setStatus({ type: 'idle' })
+                      setStep((current) => (current === 3 ? 3 : ((current + 1) as 1 | 2 | 3)))
+                    }}
+                    className="bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
+                  >
+                    Continue
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={status.type === 'submitting'}
+                    className="bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep disabled:opacity-60"
+                  >
+                    {status.type === 'submitting'
+                      ? 'Submitting…'
+                      : 'Submit application for verification →'}
+                  </button>
+                )}
+              </div>
             </form>
           )}
         </div>

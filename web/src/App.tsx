@@ -5,6 +5,7 @@ import { HandoffPage } from './pages/HandoffPage'
 import { WhoDoIHirePage } from './pages/WhoDoIHirePage'
 import { ApplyPage } from './pages/ApplyPage'
 import { PermitCheatSheetPage } from './pages/PermitCheatSheetPage'
+import { HowItWorksPage } from './pages/HowItWorksPage'
 import { ProProfilePage } from './pages/ProProfilePage'
 import { PageShell } from './components/PageShell'
 import { Link } from './lib/router'
@@ -35,6 +36,7 @@ function Routes() {
   if (path === '/handoff' || path === '/resources') return <HandoffPage />
   if (path === '/who-do-i-hire') return <WhoDoIHirePage />
   if (path === '/apply') return <ApplyPage />
+  if (path === '/how-it-works') return <HowItWorksPage />
 
   const proMatch = path.match(/^\/pro\/([^/]+)\/?$/)
   if (proMatch) {

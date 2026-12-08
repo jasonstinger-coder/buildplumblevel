@@ -267,6 +267,32 @@ export function AduGuidePage() {
             city-standard plans. Overlay entries are screening prompts, not parcel
             determinations.
           </p>
+          <div className="mt-8">
+            <p className="font-mono text-[0.65rem] tracking-[0.18em] text-paper/50 uppercase">
+              Official sources
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {[
+                ['SD DSD', 'https://www.sandiego.gov/development-services'],
+                ['County PDS', 'https://www.sandiegocounty.gov/content/sdc/pds.html'],
+                ['Encinitas', 'https://www.encinitasca.gov/government/departments/development-services'],
+                ['Carlsbad', 'https://www.carlsbadca.gov/departments/community-development'],
+                ['Chula Vista', 'https://www.chulavistaca.gov/departments/development-services'],
+                ['CA HCD', 'https://www.hcd.ca.gov/policy-and-research/accessory-dwelling-units'],
+              ].map(([label, href]) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block border border-paper/25 px-3 py-1.5 text-xs font-semibold tracking-wide text-paper/80 transition hover:border-terracotta-soft hover:text-terracotta-soft"
+                  >
+                    {label} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -282,24 +308,12 @@ export function AduGuidePage() {
           site-specific calcs. The handoff packet is where those two sit beside civil, OWTS,
           and the builder.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-8">
           <Link
-            to="/?discipline=Build&q=ADU#directory"
-            className="bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
+            to="/?q=ADU#directory"
+            className="inline-block bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
           >
-            ADU architects
-          </Link>
-          <Link
-            to="/?discipline=Plumb&q=Structural#directory"
-            className="border border-slate/25 px-5 py-3 text-sm font-semibold text-slate transition hover:border-terracotta hover:text-terracotta"
-          >
-            Structural engineers
-          </Link>
-          <Link
-            to="/handoff"
-            className="border border-slate/25 px-5 py-3 text-sm font-semibold text-slate transition hover:border-terracotta hover:text-terracotta"
-          >
-            Open handoff tools
+            Find Your Engineer &amp; Builder →
           </Link>
         </div>
         <p className="mt-8 text-xs text-slate-soft">
