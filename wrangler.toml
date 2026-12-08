@@ -17,6 +17,9 @@ migrations_dir = "worker/migrations"
 directory = "web/dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+# Required so the Worker can correct asset Content-Type (direct asset
+# responses for `/` were landing as application/octet-stream).
+run_worker_first = true
 
 [vars]
 ENVIRONMENT = "development"

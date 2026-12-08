@@ -12,6 +12,69 @@ const corsHeaders: HeadersInit = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
+/** Extension → MIME for Workers static assets that may arrive as octet-stream. */
+const EXT_MIME: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".htm": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".map": "application/json",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml",
+};
+
+function mimeForPath(pathname: string): string | null {
+  const lower = pathname.toLowerCase();
+  const leaf = lower.split("/").pop() || "";
+  const dot = leaf.lastIndexOf(".");
+  if (dot >= 0) {
+    return EXT_MIME[leaf.slice(dot)] ?? null;
+  }
+  // `/` and SPA client routes (no file extension) → HTML
+  return "text/html; charset=utf-8";
+}
+
+function withCorrectedContentType(
+  pathname: string,
+  response: Response,
+): Response {
+  const current = response.headers.get("Content-Type") || "";
+  if (current && !current.includes("application/octet-stream")) {
+    return response;
+  }
+  const mime = mimeForPath(pathname);
+  if (!mime) return response;
+
+  const headers = new Headers(response.headers);
+  headers.set("Content-Type", mime);
+  headers.delete("Content-Disposition");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+async function serveAssets(request: Request, env: Env): Promise<Response> {
+  if (!env.ASSETS) {
+    return json({ error: "Not found" }, 404);
+  }
+  const url = new URL(request.url);
+  const response = await env.ASSETS.fetch(request);
+  return withCorrectedContentType(url.pathname, response);
+}
+
 const PUBLIC_LISTING_COLUMNS = `
   id,
   slug,
@@ -264,10 +327,6 @@ export default {
       return createClaimOrApply(env, request);
     }
 
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
-
-    return json({ error: "Not found" }, 404);
+    return serveAssets(request, env);
   },
 };
