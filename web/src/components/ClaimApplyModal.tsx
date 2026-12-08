@@ -31,6 +31,9 @@ const TECH_OPTIONS = [
 
 const ZONE_OPTIONS = ['ADUs', 'Coastal Overlay', 'WUI', 'Hillside']
 
+const WEB_MIGRATION_FLAG =
+  "Don't have a fast, modern website yet? Ask about a lightweight Build Plumb Level micro-site or domain transfer."
+
 export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
   const titleId = useId()
   const [kind, setKind] = useState<'claim' | 'apply'>(prefill?.kind ?? 'claim')
@@ -40,6 +43,7 @@ export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [websiteUrl, setWebsiteUrl] = useState('')
+  const [wantsMicroSite, setWantsMicroSite] = useState(false)
   const [notes, setNotes] = useState('')
   const [techStack, setTechStack] = useState<string[]>([])
   const [zoneTags, setZoneTags] = useState<string[]>([])
@@ -54,6 +58,7 @@ export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
     setEmail('')
     setPhone('')
     setWebsiteUrl('')
+    setWantsMicroSite(false)
     setNotes('')
     setTechStack([])
     setZoneTags([])
@@ -91,7 +96,9 @@ export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
           email: email.trim(),
           phone: phone.trim(),
           website_url: websiteUrl.trim(),
-          notes: notes.trim() || undefined,
+          notes: [notes.trim(), wantsMicroSite ? WEB_MIGRATION_FLAG : '']
+            .filter(Boolean)
+            .join('\n') || undefined,
           tech_stack: techStack,
           zone_tags: zoneTags,
         }),
@@ -126,10 +133,10 @@ export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 id={titleId} className="font-display text-xl font-semibold text-slate-deep">
-              Claim Free Listing
+              Link Your Firm&apos;s Website &amp; Technical Specs
             </h3>
             <p className="mt-1 text-sm text-slate-mid">
-              Confirm your public website and work contact so neighbors can reach you.
+              Connect the public site and the CAD standards peers already use.
             </p>
           </div>
           <button
@@ -144,10 +151,10 @@ export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
         {status.type === 'success' ? (
           <div className="mt-8 border border-sage/30 bg-sage/10 px-4 py-5">
             <p className="font-display text-lg font-semibold text-sage-deep">
-              Claim received
+              Website link received
             </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-mid">
-              Thanks — we queued the free listing claim for <strong>{firmName}</strong>{' '}
+              Thanks — we saved the website link for <strong>{firmName}</strong>{' '}
               (ref <code className="text-xs">{status.id.slice(0, 8)}</code>). After review,
               your website and public contact details go live.
             </p>
@@ -161,6 +168,30 @@ export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
           </div>
         ) : (
           <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+            <div>
+              <label className="block text-sm">
+                <span className="mb-1.5 block font-display text-base font-semibold text-slate-deep">
+                  Firm Website URL
+                </span>
+                <input
+                  required
+                  type="url"
+                  placeholder="https://"
+                  value={websiteUrl}
+                  onChange={(e) => setWebsiteUrl(e.target.value)}
+                  className="w-full border border-slate/20 bg-white px-3 py-2.5 text-base outline-none transition focus:border-terracotta"
+                />
+              </label>
+              <label className="mt-3 flex items-start gap-2 text-sm text-slate-mid">
+                <input
+                  type="checkbox"
+                  checked={wantsMicroSite}
+                  onChange={(e) => setWantsMicroSite(e.target.checked)}
+                  className="mt-1 accent-terracotta"
+                />
+                <span>{WEB_MIGRATION_FLAG}</span>
+              </label>
+            </div>
             <label className="block text-sm">
               <span className="mb-1.5 block font-medium text-slate-deep">Firm name</span>
               <input
@@ -191,18 +222,6 @@ export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
                 required
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
-                className="w-full border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta"
-              />
-            </label>
-
-            <label className="block text-sm">
-              <span className="mb-1.5 block font-medium text-slate-deep">Website URL</span>
-              <input
-                required
-                type="url"
-                placeholder="https://"
-                value={websiteUrl}
-                onChange={(e) => setWebsiteUrl(e.target.value)}
                 className="w-full border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta"
               />
             </label>
@@ -289,7 +308,7 @@ export function ClaimApplyModal({ open, onClose, prefill = null }: Props) {
               disabled={status.type === 'submitting'}
               className="w-full bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep disabled:opacity-60"
             >
-              {status.type === 'submitting' ? 'Submitting…' : 'Submit free listing claim'}
+              {status.type === 'submitting' ? 'Submitting…' : "Link Your Firm's Website"}
             </button>
           </form>
         )}

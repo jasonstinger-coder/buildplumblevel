@@ -16,11 +16,16 @@ type Status =
 
 const LICENSE_TYPES = ['AIA', 'PE', 'CSLB'] as const
 
+const WEB_MIGRATION_FLAG =
+  "Don't have a fast, modern website yet? Ask about a lightweight Build Plumb Level micro-site or domain transfer."
+
 const fieldClass =
   'w-full border border-slate/20 bg-white px-3 py-2.5 outline-none transition focus:border-terracotta'
 
 export function ClaimListingDialog({ firm, open, onClose }: Props) {
   const titleId = useId()
+  const [websiteUrl, setWebsiteUrl] = useState('')
+  const [wantsMicroSite, setWantsMicroSite] = useState(false)
   const [contactName, setContactName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -31,6 +36,8 @@ export function ClaimListingDialog({ firm, open, onClose }: Props) {
 
   useEffect(() => {
     if (!open) return
+    setWebsiteUrl(firm.website_url ?? '')
+    setWantsMicroSite(false)
     setContactName('')
     setEmail('')
     setPhone('')
@@ -53,8 +60,21 @@ export function ClaimListingDialog({ firm, open, onClose }: Props) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
+    const website = websiteUrl.trim()
+    if (!website && !wantsMicroSite) {
+      setStatus({
+        type: 'error',
+        message: "Add your firm website, or check the box if you want help with a new site.",
+      })
+      return
+    }
     setStatus({ type: 'submitting' })
     try {
+      const noteLines = [
+        website ? `Firm website: ${website}` : '',
+        wantsMicroSite ? WEB_MIGRATION_FLAG : '',
+        notes.trim(),
+      ].filter(Boolean)
       const res = await fetch('/api/claims', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -65,7 +85,7 @@ export function ClaimListingDialog({ firm, open, onClose }: Props) {
           phone: phone.trim(),
           license_type: licenseType,
           license_number: licenseNumber.trim(),
-          notes: notes.trim() || undefined,
+          notes: noteLines.join('\n') || undefined,
         }),
       })
       const body = (await res.json().catch(() => ({}))) as {
@@ -103,10 +123,10 @@ export function ClaimListingDialog({ firm, open, onClose }: Props) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="font-mono text-[0.65rem] tracking-[0.18em] text-terracotta uppercase">
-              Unclaimed listing
+              Connect your website
             </p>
             <h3 id={titleId} className="mt-1 font-display text-xl font-semibold text-slate-deep">
-              Claim &amp; Verify This Listing
+              Link Your Firm&apos;s Website &amp; Technical Specs
             </h3>
             <p className="mt-1 text-sm text-slate-mid">{firm.firm_name}</p>
           </div>
@@ -121,10 +141,10 @@ export function ClaimListingDialog({ firm, open, onClose }: Props) {
 
         {status.type === 'success' ? (
           <div className="mt-8 border border-sage/30 bg-sage/10 px-4 py-5">
-            <p className="font-display text-lg font-semibold text-sage-deep">Claim received</p>
+            <p className="font-display text-lg font-semibold text-sage-deep">Website link received</p>
             <p className="mt-2 text-sm leading-relaxed text-slate-mid">
-              We saved a verification request for {firm.firm_name}. The listing stays
-              unclaimed until review.
+              We saved the website and technical details for {firm.firm_name}. Direct
+              contact stays gated until review.
             </p>
             <dl className="mt-4 space-y-1 text-sm text-slate-deep">
               <div className="flex justify-between gap-4">
@@ -146,11 +166,34 @@ export function ClaimListingDialog({ firm, open, onClose }: Props) {
           </div>
         ) : (
           <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+            <div>
+              <label className="block text-sm">
+                <span className="mb-1.5 block font-display text-base font-semibold text-slate-deep">
+                  Firm Website URL
+                </span>
+                <input
+                  type="url"
+                  autoFocus
+                  placeholder="https://"
+                  value={websiteUrl}
+                  onChange={(event) => setWebsiteUrl(event.target.value)}
+                  className={`${fieldClass} text-base`}
+                />
+              </label>
+              <label className="mt-3 flex items-start gap-2 text-sm text-slate-mid">
+                <input
+                  type="checkbox"
+                  checked={wantsMicroSite}
+                  onChange={(event) => setWantsMicroSite(event.target.checked)}
+                  className="mt-1 accent-terracotta"
+                />
+                <span>{WEB_MIGRATION_FLAG}</span>
+              </label>
+            </div>
             <label className="block text-sm">
               <span className="mb-1.5 block font-medium text-slate-deep">Contact name</span>
               <input
                 required
-                autoFocus
                 value={contactName}
                 onChange={(event) => setContactName(event.target.value)}
                 className={fieldClass}
@@ -233,7 +276,7 @@ export function ClaimListingDialog({ firm, open, onClose }: Props) {
               disabled={status.type === 'submitting'}
               className="w-full bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep disabled:opacity-60"
             >
-              {status.type === 'submitting' ? 'Submitting…' : 'Submit claim'}
+              {status.type === 'submitting' ? 'Submitting…' : "Link Your Firm's Website"}
             </button>
           </form>
         )}

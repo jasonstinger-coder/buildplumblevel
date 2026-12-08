@@ -55,7 +55,7 @@ export function SiteHeader({ solid = false }: Props) {
               to="/apply"
               className="bg-terracotta px-3 py-1.5 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
             >
-              Apply to List
+              Add / Link Firm
             </Link>
             <button
               type="button"

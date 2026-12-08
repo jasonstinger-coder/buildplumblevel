@@ -261,14 +261,16 @@ function ProfileBody({
           {firm.status === 'unclaimed' ? (
             <div className="print:hidden mt-8 flex flex-col gap-3 border border-slate/15 bg-white/55 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-slate-mid">
-                Seeded listing. Public phone and email stay gated until the firm claims it.
+                Baseline technical profile. Link your firm&apos;s website to unlock direct
+                contact info, update your CAD/BIM standards, and receive pre-qualified
+                project intros.
               </p>
               <button
                 type="button"
                 onClick={onClaim}
-                className="shrink-0 border border-slate/25 px-3.5 py-2 text-sm font-semibold text-slate transition hover:border-terracotta hover:text-terracotta"
+                className="shrink-0 bg-terracotta px-3.5 py-2 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
               >
-                Claim &amp; Verify This Listing
+                Link Your Firm&apos;s Website
               </button>
             </div>
           ) : null}

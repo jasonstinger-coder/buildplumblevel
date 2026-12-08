@@ -110,7 +110,7 @@ export function DirectorySection() {
           San Diego AECO directory
         </h2>
         <p className="mt-3 max-w-2xl text-base text-paper/70">
-          Unclaimed profiles stay gated until the firm claims a free listing. Verified
+          Baseline profiles stay gated until the firm links its website. Verified
           cards unlock website, phone, and email.
         </p>
 
@@ -161,7 +161,7 @@ export function DirectorySection() {
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {!loading && listings.length === 0 && !error ? (
             <li className="border border-paper/15 px-5 py-8 text-sm text-paper/65 sm:col-span-2">
-              No firms match this search. Try another discipline or claim a free listing.
+              No firms match this search. Try another discipline or link your firm&apos;s website.
             </li>
           ) : null}
 
@@ -247,7 +247,7 @@ export function DirectorySection() {
                   </div>
                 ) : (
                   <p className="mt-4 text-sm text-paper/55">
-                    Contact details unlock after this firm claims their free listing.
+                    Contact details unlock after this firm links its website.
                   </p>
                 )}
 
@@ -264,7 +264,7 @@ export function DirectorySection() {
                       onClick={() => openClaim(listing)}
                       className="bg-terracotta px-4 py-2.5 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
                     >
-                      Claim Free Listing
+                      Link Your Firm&apos;s Website
                     </button>
                   ) : (
                     <button
@@ -286,10 +286,10 @@ export function DirectorySection() {
           className="mt-16 border border-paper/15 bg-slate px-6 py-8 sm:px-8"
         >
           <h3 className="overflow-visible pb-1 font-display text-xl leading-[1.15] font-semibold">
-            Claim your free listing
+            Link your firm&apos;s website
           </h3>
           <p className="mt-2 max-w-xl text-sm text-paper/70">
-            Own your card: add website URL, work email, phone, and tech/zone tags. Intake
+            Add your website, work email, phone, and tech/zone tags. Intake
             saves to D1 via <code className="text-sage-soft">/api/claim-apply</code>.
           </p>
           <button
@@ -297,7 +297,7 @@ export function DirectorySection() {
             onClick={() => openClaim()}
             className="mt-6 inline-block bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
           >
-            Start claim / apply
+            Link Your Firm&apos;s Website
           </button>
         </div>
       </div>

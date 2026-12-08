@@ -44,7 +44,7 @@ export function SiteFooter() {
             Who Do I Hire
           </Link>
           <Link to="/apply" className="transition hover:text-terracotta-soft">
-            Apply to List
+            Add / Link Firm
           </Link>
         </nav>
       </div>

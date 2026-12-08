@@ -56,17 +56,17 @@ export function DisciplineStrip() {
           className="mt-16 border border-paper/15 bg-slate px-6 py-8 sm:px-8"
         >
           <h3 className="overflow-visible pb-1 font-display text-xl leading-[1.15] font-semibold">
-            Claim your listing or apply to be listed
+            Link your firm&apos;s website
           </h3>
           <p className="mt-2 max-w-xl text-sm text-paper/70">
-            MVP intake posts to <code className="text-sage-soft">/api/claim-apply</code>{' '}
-            on the Cloudflare Worker (D1). Seeded profiles and filters land next.
+            Intake posts to <code className="text-sage-soft">/api/claim-apply</code>{' '}
+            on the Cloudflare Worker (D1).
           </p>
           <a
-            href="mailto:hello@buildplumblevel.com?subject=Claim%20%2F%20Apply%20to%20List"
+            href="mailto:hello@buildplumblevel.com?subject=Link%20Your%20Firm%20Website"
             className="mt-6 inline-block bg-terracotta px-5 py-3 text-sm font-semibold text-paper transition hover:bg-terracotta-deep"
           >
-            Start claim / apply
+            Link Your Firm&apos;s Website
           </a>
         </div>
       </div>

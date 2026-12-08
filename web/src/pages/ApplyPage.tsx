@@ -194,7 +194,7 @@ export function ApplyPage() {
             <p className="mt-8 text-sm text-paper/55">
               Already listed?{' '}
               <Link to="/#claim" className="text-terracotta-soft underline-offset-2 hover:underline">
-                Claim your free listing
+                Link your firm&apos;s website
               </Link>
               .
             </p>
