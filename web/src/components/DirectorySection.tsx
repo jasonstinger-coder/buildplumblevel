@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { ClaimApplyModal, type ClaimPrefill } from './ClaimApplyModal'
+import { Link } from '../lib/router'
 import {
   DISCIPLINE_TABS,
   type DisciplineTab,
   type Listing,
   fetchListings,
   isPublicContactVisible,
+  profilePath,
 } from '../lib/directory'
 
 function disciplineTone(discipline: string): string {
@@ -249,7 +251,13 @@ export function DirectorySection() {
                   </p>
                 )}
 
-                <div className="mt-auto pt-5">
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  <Link
+                    to={profilePath(listing)}
+                    className="border border-paper/25 px-4 py-2.5 text-sm font-semibold transition hover:border-terracotta-soft hover:text-terracotta-soft"
+                  >
+                    View Profile &amp; Handoff Specs
+                  </Link>
                   {listing.status === 'unclaimed' ? (
                     <button
                       type="button"

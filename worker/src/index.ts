@@ -464,6 +464,7 @@ async function listListings(env: Env, url: URL): Promise<Response> {
   };
 
   return json({
+    firms: result.listings,
     listings: result.listings,
     count: result.listings.length,
     grouped,
@@ -648,7 +649,8 @@ export default {
     if (
       (url.pathname === "/api/listings" ||
         url.pathname === "/api/directory" ||
-        url.pathname === "/api/pros") &&
+        url.pathname === "/api/pros" ||
+        url.pathname === "/api/firms") &&
       (request.method === "GET" || request.method === "HEAD")
     ) {
       if (request.method === "HEAD") {

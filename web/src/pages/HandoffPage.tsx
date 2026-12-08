@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '../lib/router'
 import { PageShell } from '../components/PageShell'
 import { UtilityHero } from '../components/UtilityHero'
 import {
+  HANDOFF_PACKET_KEY,
   fetchHandoffOptions,
   isPublicContactVisible,
+  primaryHandoffSlot,
+  profilePath,
   type HandoffOptions,
   type HandoffSlotId,
   type Listing,
 } from '../lib/directory'
 
-const STORAGE_KEY = 'bpl-handoff-packet-v1'
+const STORAGE_KEY = HANDOFF_PACKET_KEY
 
 type JurisdictionId =
   | 'unincorporated-county'
@@ -241,6 +244,7 @@ export function HandoffPage() {
   const [error, setError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [hydrated, setHydrated] = useState(false)
+  const firmQueryApplied = useRef(false)
 
   useEffect(() => {
     const stored = readStoredState()
@@ -278,6 +282,18 @@ export function HandoffPage() {
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    if (!options || firmQueryApplied.current) return
+    firmQueryApplied.current = true
+    const firm = new URLSearchParams(window.location.search).get('firm')
+    if (!firm) return
+    const listing = options.listings.find((row) => row.slug === firm || row.id === firm)
+    if (!listing) return
+    const slot = primaryHandoffSlot(listing)
+    if (!slot) return
+    setSelections((prev) => ({ ...prev, [slot]: listing.slug }))
+  }, [options])
 
   const listingsBySlug = useMemo(() => {
     const map = new Map<string, Listing>()
@@ -751,6 +767,12 @@ function FirmCard({ listing }: { listing: Listing }) {
         {' · '}
         {contact.email}
       </p>
+      <Link
+        to={profilePath(listing)}
+        className="mt-3 inline-block text-xs font-semibold text-terracotta underline-offset-2 hover:underline"
+      >
+        View Profile &amp; Handoff Specs
+      </Link>
     </div>
   )
 }

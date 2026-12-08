@@ -33,11 +33,24 @@ function Routes() {
   if (path === '/handoff' || path === '/resources') return <HandoffPage />
   if (path === '/who-do-i-hire') return <WhoDoIHirePage />
   if (path === '/apply') return <ApplyPage />
-  if (
-    path === '/pros/mesa-structural-engineering' ||
-    path === '/sample-pro-profile'
-  ) {
-    return <ProProfilePage />
+
+  const proMatch = path.match(/^\/pro\/([^/]+)\/?$/)
+  if (proMatch) {
+    return <ProProfilePage slug={decodeURIComponent(proMatch[1])} />
+  }
+
+  const firmMatch = path.match(/^\/firm\/([^/]+)\/?$/)
+  if (firmMatch) {
+    return <ProProfilePage firmId={decodeURIComponent(firmMatch[1])} />
+  }
+
+  const legacyPro = path.match(/^\/pros\/([^/]+)\/?$/)
+  if (legacyPro) {
+    return <ProProfilePage slug={decodeURIComponent(legacyPro[1])} />
+  }
+
+  if (path === '/sample-pro-profile') {
+    return <ProProfilePage slug="lovelace-engineering" />
   }
 
   return <NotFoundPage />
