@@ -33,7 +33,12 @@ function Routes() {
   if (path === '/handoff' || path === '/resources') return <HandoffPage />
   if (path === '/who-do-i-hire') return <WhoDoIHirePage />
   if (path === '/apply') return <ApplyPage />
-  if (path === '/pros/mesa-structural-engineering') return <ProProfilePage />
+  if (
+    path === '/pros/mesa-structural-engineering' ||
+    path === '/sample-pro-profile'
+  ) {
+    return <ProProfilePage />
+  }
 
   return <NotFoundPage />
 }
