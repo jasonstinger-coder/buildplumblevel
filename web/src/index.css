@@ -130,3 +130,22 @@
     animation: none;
   }
 }
+
+@media print {
+  body {
+    background: white !important;
+    color: #1a2330 !important;
+  }
+
+  #root {
+    min-height: 0;
+  }
+
+  a {
+    text-decoration: none !important;
+  }
+
+  #handoff-packet {
+    break-inside: avoid;
+  }
+}

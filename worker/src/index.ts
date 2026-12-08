@@ -123,6 +123,67 @@ function parseJsonArray(raw: unknown): string[] {
 
 type ListingRow = Record<string, unknown>;
 
+type HandoffSlotId =
+  | "build_architect"
+  | "plumb_structural"
+  | "plumb_civil_grading"
+  | "plumb_geotech"
+  | "plumb_dehq_owts"
+  | "level_gc"
+  | "level_site_underground_septic";
+
+const HANDOFF_SLOT_META: Record<
+  HandoffSlotId,
+  { pillar: "Build" | "Plumb" | "Level"; label: string }
+> = {
+  build_architect: { pillar: "Build", label: "Architect / Designer" },
+  plumb_structural: { pillar: "Plumb", label: "Structural" },
+  plumb_civil_grading: { pillar: "Plumb", label: "Civil / Grading" },
+  plumb_geotech: { pillar: "Plumb", label: "Geotech" },
+  plumb_dehq_owts: { pillar: "Plumb", label: "DEHQ OWTS" },
+  level_gc: { pillar: "Level", label: "General Contractor" },
+  level_site_underground_septic: {
+    pillar: "Level",
+    label: "Site / Underground / Septic",
+  },
+};
+
+const EAST_MOUNTAIN_HINTS = [
+  "descanso",
+  "ramona",
+  "alpine",
+  "lakeside",
+  "santee",
+  "poway",
+  "el cajon",
+  "la mesa",
+  "julian",
+  "pine valley",
+  "campo",
+  "jacumba",
+  "boulevard",
+  "east county",
+  "mountain",
+  "rural county",
+];
+
+function extractLicenseDisplay(
+  firmName: unknown,
+  specialty: unknown,
+): string | null {
+  const specialtyText = String(specialty ?? "");
+  const firmText = String(firmName ?? "");
+  const paren = specialtyText.match(/\(([^)]+)\)/);
+  if (paren && /DEHQ|REHS|PE|CEG|GEG|CSLB|AIA|\bC\s*\d+/i.test(paren[1])) {
+    return paren[1].trim();
+  }
+  const fromName = firmText.match(
+    /,\s*((?:REHS|P\.?E\.?|CEG|AIA|CSLB)[^,]*)/i,
+  );
+  if (fromName) return fromName[1].trim();
+  return null;
+}
+
 function shapePublicListing(row: ListingRow) {
   return {
     id: row.id,
@@ -138,24 +199,179 @@ function shapePublicListing(row: ListingRow) {
     public_email: row.public_email,
     tech_stack: parseJsonArray(row.tech_stack),
     zone_tags: parseJsonArray(row.zone_tags),
+    license_display: extractLicenseDisplay(row.firm_name, row.specialty),
   };
 }
 
-async function listListings(env: Env, url: URL): Promise<Response> {
-  const discipline = (url.searchParams.get("discipline") || "").trim();
-  const q = (url.searchParams.get("q") || url.searchParams.get("search") || "")
-    .trim()
-    .toLowerCase();
-  const status = (url.searchParams.get("status") || "").trim().toLowerCase();
+function assertNoPrivateFields(
+  listings: ReturnType<typeof shapePublicListing>[],
+): Response | null {
+  for (const item of listings) {
+    for (const banned of [
+      "contact_name",
+      "private_phone",
+      "private_email",
+      "it_opportunity_note",
+    ] as const) {
+      if (banned in item) {
+        return json({ error: "Privacy guard failed" }, 500);
+      }
+    }
+  }
+  return null;
+}
+
+function classifyHandoffSlots(listing: {
+  discipline: unknown;
+  specialty?: unknown;
+  zone_tags?: string[];
+}): HandoffSlotId[] {
+  const discipline = String(listing.discipline ?? "");
+  const specialty = String(listing.specialty ?? "").toLowerCase();
+  const zones = (listing.zone_tags ?? []).map((z) => z.toLowerCase()).join(" ");
+  const blob = `${specialty} ${zones}`;
+  const slots: HandoffSlotId[] = [];
+
+  if (discipline === "Build") {
+    if (/architect|designer/.test(specialty) || !specialty) {
+      slots.push("build_architect");
+    }
+    return slots;
+  }
+
+  if (discipline === "Plumb") {
+    if (/owts|septic|percolation|dehq/.test(blob)) {
+      slots.push("plumb_dehq_owts");
+    }
+    if (/structural/.test(specialty)) {
+      slots.push("plumb_structural");
+    }
+    if (
+      /geotech|soils|geologist|ceg/.test(specialty) &&
+      !slots.includes("plumb_dehq_owts")
+    ) {
+      slots.push("plumb_geotech");
+    } else if (/geotech|soils|geologist|ceg/.test(specialty)) {
+      // OWTS geologists also appear under geotech when dual-tagged
+      if (!slots.includes("plumb_geotech")) slots.push("plumb_geotech");
+    }
+    if (
+      /civil|land surveyor|land planner|land development|grading/.test(
+        specialty,
+      ) &&
+      !/owts|septic/.test(specialty)
+    ) {
+      slots.push("plumb_civil_grading");
+    } else if (
+      /civil/.test(specialty) &&
+      /owts|septic/.test(specialty) &&
+      !slots.includes("plumb_civil_grading")
+    ) {
+      // Civil + OWTS firms stay primary in DEHQ slot; still useful for civil pick lists
+      slots.push("plumb_civil_grading");
+    }
+    if (slots.length === 0) slots.push("plumb_civil_grading");
+    return slots;
+  }
+
+  if (discipline === "Level") {
+    if (/septic|owts|underground|site grading|landscape|masonry/.test(blob)) {
+      slots.push("level_site_underground_septic");
+    }
+    if (
+      /general contractor|design-build|construction consulting|structural remodel|remodel|beam|wall removal|trade services|new construction|new build/.test(
+        specialty,
+      ) ||
+      slots.length === 0
+    ) {
+      if (!/septic|owts|underground|site grading/.test(specialty)) {
+        slots.push("level_gc");
+      } else if (slots.length === 0) {
+        slots.push("level_site_underground_septic");
+      }
+    }
+    return slots;
+  }
+
+  return slots;
+}
+
+function matchesRegion(
+  listing: {
+    city?: unknown;
+    zip?: unknown;
+    zone_tags?: string[];
+    specialty?: unknown;
+  },
+  region: string,
+): boolean {
+  const normalized = region.trim().toLowerCase();
+  if (!normalized || normalized === "all") return true;
+  const city = String(listing.city ?? "").toLowerCase();
+  const zip = String(listing.zip ?? "");
+  const zones = (listing.zone_tags ?? []).map((z) => z.toLowerCase()).join(" ");
+  const specialty = String(listing.specialty ?? "").toLowerCase();
+  const hay = `${city} ${zip} ${zones} ${specialty}`;
+
+  if (
+    normalized === "east" ||
+    normalized === "east-county" ||
+    normalized === "mountain" ||
+    normalized === "east-mountain" ||
+    normalized === "mountain-east"
+  ) {
+    return EAST_MOUNTAIN_HINTS.some((hint) => hay.includes(hint));
+  }
+  if (normalized === "coastal" || normalized === "coast") {
+    return /la jolla|solana|cardiff|encinitas|oceanside|carlsbad|coronado|del mar|92037|92075|92007|92024|92054|92008|92118/.test(
+      hay,
+    );
+  }
+  if (normalized === "city" || normalized === "city-of-san-diego") {
+    return /san diego/.test(city) && !/county|north county/.test(city);
+  }
+  return hay.includes(normalized);
+}
+
+async function queryPublicListings(
+  env: Env,
+  filters: {
+    discipline?: string;
+    q?: string;
+    status?: string;
+    specialty?: string;
+    region?: string;
+    pillar?: string;
+    slot?: string;
+  },
+): Promise<
+  | { ok: true; listings: ReturnType<typeof shapePublicListing>[] }
+  | { ok: false; response: Response }
+> {
+  const discipline = (filters.discipline || "").trim();
+  const q = (filters.q || "").trim().toLowerCase();
+  const status = (filters.status || "").trim().toLowerCase();
+  const specialty = (filters.specialty || "").trim().toLowerCase();
+  const region = (filters.region || "").trim();
+  const pillar = (filters.pillar || "").trim();
+  const slot = (filters.slot || "").trim() as HandoffSlotId | "";
 
   let query = `SELECT ${PUBLIC_LISTING_COLUMNS} FROM listings WHERE 1 = 1`;
   const binds: string[] = [];
 
-  if (discipline && discipline.toLowerCase() !== "all") {
+  const disciplineFilter = pillar || discipline;
+  if (disciplineFilter && disciplineFilter.toLowerCase() !== "all") {
     const normalized =
-      discipline.charAt(0).toUpperCase() + discipline.slice(1).toLowerCase();
+      disciplineFilter.charAt(0).toUpperCase() +
+      disciplineFilter.slice(1).toLowerCase();
     if (!["Build", "Plumb", "Level"].includes(normalized)) {
-      return json({ error: "Invalid discipline. Use Build, Plumb, or Level." }, 400);
+      return {
+        ok: false,
+        response: json(
+          { error: "Invalid discipline. Use Build, Plumb, or Level." },
+          400,
+        ),
+      };
     }
     query += ` AND discipline = ?`;
     binds.push(normalized);
@@ -163,7 +379,10 @@ async function listListings(env: Env, url: URL): Promise<Response> {
 
   if (status) {
     if (!["unclaimed", "verified", "featured"].includes(status)) {
-      return json({ error: "Invalid status filter." }, 400);
+      return {
+        ok: false,
+        response: json({ error: "Invalid status filter." }, 400),
+      };
     }
     query += ` AND status = ?`;
     binds.push(status);
@@ -179,6 +398,11 @@ async function listListings(env: Env, url: URL): Promise<Response> {
     binds.push(like, like, like);
   }
 
+  if (specialty) {
+    query += ` AND lower(COALESCE(specialty, '')) LIKE ?`;
+    binds.push(`%${specialty}%`);
+  }
+
   query += ` ORDER BY
     CASE status WHEN 'featured' THEN 0 WHEN 'verified' THEN 1 ELSE 2 END,
     firm_name ASC
@@ -186,27 +410,140 @@ async function listListings(env: Env, url: URL): Promise<Response> {
 
   const stmt = env.DB.prepare(query);
   const result = await (binds.length ? stmt.bind(...binds) : stmt).all<ListingRow>();
-  const listings = (result.results ?? []).map(shapePublicListing);
+  let listings = (result.results ?? []).map(shapePublicListing);
 
-  // Hard privacy assertion: never include private CRM keys
-  for (const item of listings) {
-    for (const banned of [
-      "contact_name",
-      "private_phone",
-      "private_email",
-      "it_opportunity_note",
-    ] as const) {
-      if (banned in item) {
-        return json({ error: "Privacy guard failed" }, 500);
-      }
+  const privacyError = assertNoPrivateFields(listings);
+  if (privacyError) return { ok: false, response: privacyError };
+
+  if (region) {
+    listings = listings.filter((row) => matchesRegion(row, region));
+  }
+
+  if (slot) {
+    if (!(slot in HANDOFF_SLOT_META)) {
+      return {
+        ok: false,
+        response: json({ error: "Invalid handoff slot filter." }, 400),
+      };
+    }
+    listings = listings.filter((row) =>
+      classifyHandoffSlots(row).includes(slot),
+    );
+  }
+
+  return { ok: true, listings };
+}
+
+async function listListings(env: Env, url: URL): Promise<Response> {
+  const discipline = (url.searchParams.get("discipline") || "").trim();
+  const q = (url.searchParams.get("q") || url.searchParams.get("search") || "")
+    .trim()
+    .toLowerCase();
+  const status = (url.searchParams.get("status") || "").trim().toLowerCase();
+  const specialty = (url.searchParams.get("specialty") || "").trim();
+  const region =
+    (url.searchParams.get("region") || url.searchParams.get("city") || "").trim();
+  const pillar = (url.searchParams.get("pillar") || "").trim();
+  const slot = (url.searchParams.get("slot") || "").trim();
+
+  const result = await queryPublicListings(env, {
+    discipline,
+    q,
+    status,
+    specialty,
+    region,
+    pillar,
+    slot,
+  });
+  if (!result.ok) return result.response;
+
+  const grouped = {
+    Build: result.listings.filter((row) => row.discipline === "Build"),
+    Plumb: result.listings.filter((row) => row.discipline === "Plumb"),
+    Level: result.listings.filter((row) => row.discipline === "Level"),
+  };
+
+  return json({
+    listings: result.listings,
+    count: result.listings.length,
+    grouped,
+    filters: {
+      discipline: discipline || pillar || "all",
+      q: q || null,
+      status: status || null,
+      specialty: specialty || null,
+      region: region || null,
+      pillar: pillar || null,
+      slot: slot || null,
+    },
+  });
+}
+
+async function listHandoffOptions(env: Env, url: URL): Promise<Response> {
+  const region = (url.searchParams.get("region") || "").trim();
+  const q = (url.searchParams.get("q") || url.searchParams.get("search") || "")
+    .trim()
+    .toLowerCase();
+  const status = (url.searchParams.get("status") || "").trim().toLowerCase();
+
+  const result = await queryPublicListings(env, { region, q, status });
+  if (!result.ok) return result.response;
+
+  const slots = Object.fromEntries(
+    (Object.keys(HANDOFF_SLOT_META) as HandoffSlotId[]).map((id) => [
+      id,
+      {
+        ...HANDOFF_SLOT_META[id],
+        id,
+        firms: [] as ReturnType<typeof shapePublicListing>[],
+      },
+    ]),
+  ) as Record<
+    HandoffSlotId,
+    {
+      id: HandoffSlotId;
+      pillar: "Build" | "Plumb" | "Level";
+      label: string;
+      firms: ReturnType<typeof shapePublicListing>[];
+    }
+  >;
+
+  for (const listing of result.listings) {
+    for (const slotId of classifyHandoffSlots(listing)) {
+      slots[slotId].firms.push(listing);
     }
   }
 
+  const byPillar = {
+    Build: result.listings.filter((row) => row.discipline === "Build"),
+    Plumb: result.listings.filter((row) => row.discipline === "Plumb"),
+    Level: result.listings.filter((row) => row.discipline === "Level"),
+  };
+
   return json({
-    listings,
-    count: listings.length,
+    count: result.listings.length,
+    listings: result.listings,
+    by_pillar: byPillar,
+    slots,
+    slot_order: Object.keys(HANDOFF_SLOT_META),
+    reference_stacks: {
+      descanso: {
+        label: "Descanso Reference Stack",
+        project: {
+          project_name: "Descanso Reference Parcel",
+          jurisdiction: "unincorporated-county",
+          timeline: "pre-design",
+        },
+        selections: {
+          build_architect: "gene-cipparone-architect-inc",
+          plumb_structural: "lovelace-engineering",
+          plumb_dehq_owts: "gary-maxwell-rehs",
+          level_site_underground_septic: "accurate-underground-grading",
+        },
+      },
+    },
     filters: {
-      discipline: discipline || "all",
+      region: region || null,
       q: q || null,
       status: status || null,
     },
@@ -321,6 +658,19 @@ export default {
         });
       }
       return listListings(env, url);
+    }
+
+    if (
+      url.pathname === "/api/handoff/options" &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      if (request.method === "HEAD") {
+        return new Response(null, {
+          status: 200,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        });
+      }
+      return listHandoffOptions(env, url);
     }
 
     if (url.pathname === "/api/claim-apply" && request.method === "POST") {

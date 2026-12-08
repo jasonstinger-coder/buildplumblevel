@@ -2,7 +2,7 @@ import { Link } from '../lib/router'
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-slate/15 bg-slate-deep text-paper">
+    <footer className="print:hidden border-t border-slate/15 bg-slate-deep text-paper">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:flex-row sm:items-start sm:justify-between sm:px-8">
         <div>
           <p className="font-display text-lg font-semibold tracking-tight">

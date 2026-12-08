@@ -10,8 +10,8 @@ export function SiteHeader({ solid = false }: Props) {
     <header
       className={
         solid
-          ? 'sticky top-0 z-20 border-b border-slate/10 bg-paper/90 backdrop-blur-md'
-          : 'absolute inset-x-0 top-0 z-20'
+          ? 'print:hidden sticky top-0 z-20 border-b border-slate/10 bg-paper/90 backdrop-blur-md'
+          : 'print:hidden absolute inset-x-0 top-0 z-20'
       }
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8 sm:py-5">

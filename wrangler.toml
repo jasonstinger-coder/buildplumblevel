@@ -9,7 +9,7 @@ compatibility_date = "2025-11-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "bpl-directory"
+database_name = "buildplumblevel-db"
 database_id = "b19bbf35-d69b-45db-930e-8eef04b37100"
 migrations_dir = "worker/migrations"
 
