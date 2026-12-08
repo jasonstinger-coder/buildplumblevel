@@ -33,6 +33,15 @@ export function Router({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', onChange)
   }, [])
 
+  useEffect(() => {
+    const id = window.location.hash.replace(/^#/, '')
+    if (!id) return
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [path, search])
+
   const navigate = useCallback((to: string) => {
     const url = new URL(to, window.location.origin)
     const next = `${url.pathname}${url.search}${url.hash}`

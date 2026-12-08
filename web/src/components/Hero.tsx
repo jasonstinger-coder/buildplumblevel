@@ -1,3 +1,5 @@
+import { Link } from '../lib/router'
+
 export function Hero() {
   return (
     <section aria-labelledby="hero-brand" className="relative min-h-svh">
@@ -38,18 +40,18 @@ export function Hero() {
           </p>
 
           <div className="animate-fade-rise-late mt-9 flex flex-wrap items-center gap-4">
-            <a
-              href="#directory"
+            <Link
+              to="/#how-it-works"
               className="bg-slate px-5 py-3 text-sm font-semibold tracking-wide text-paper transition hover:bg-slate-deep"
             >
-              Browse the directory
-            </a>
-            <a
-              href="/apply"
+              How it works
+            </Link>
+            <Link
+              to="/handoff"
               className="border border-slate/30 px-5 py-3 text-sm font-semibold tracking-wide text-slate transition hover:border-terracotta hover:text-terracotta"
             >
-              Claim or apply
-            </a>
+              Handoff tools
+            </Link>
           </div>
         </div>
 
