@@ -179,6 +179,56 @@ function timelineLabel(id: TimelineId | ''): string {
   return TIMELINES.find((item) => item.id === id)?.label || 'Not set'
 }
 
+const DSD_PERMIT_SHEET = {
+  preview: '/permits/SD-ADU-PERMIT-SHEET.png',
+  pdf: '/permits/SD-ADU-PERMIT-SHEET.pdf',
+  png: '/permits/SD-ADU-PERMIT-SHEET.png',
+  dwg: '/permits/SD-ADU-PERMIT-SHEET.dwg',
+} as const
+
+function DsdPermitSheet({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+  const onLight = tone === 'light'
+  const buttonClass = onLight
+    ? 'border border-slate/20 bg-white px-4 py-2.5 text-sm font-semibold text-slate-deep transition hover:border-terracotta hover:text-terracotta'
+    : 'border border-slate/20 bg-white px-4 py-2.5 text-sm font-semibold text-slate-deep transition hover:border-terracotta hover:text-terracotta'
+  return (
+    <div
+      className={
+        onLight
+          ? 'mt-6 border border-slate/15 bg-white/80 p-4 sm:p-5'
+          : 'mb-8 border border-paper/20 bg-paper p-4 text-slate-deep sm:p-5'
+      }
+    >
+      <p className="font-mono text-[0.7rem] tracking-[0.22em] text-slate-soft uppercase">
+        City of San Diego DSD
+      </p>
+      <h3 className="mt-2 font-display text-xl font-semibold text-slate-deep">
+        Permit sheet preview
+      </h3>
+      <p className="mt-2 max-w-2xl text-sm text-slate-mid">
+        Sheet A101, 36 by 24 inches, 1 inch = 8 ft. Preliminary site plan from the
+        SD ADU drawing.
+      </p>
+      <img
+        src={DSD_PERMIT_SHEET.preview}
+        alt="City of San Diego DSD ADU permit sheet A101"
+        className="mt-4 w-full border border-slate/15 bg-white"
+      />
+      <div className="mt-4 flex flex-wrap gap-3">
+        <a className={buttonClass} href={DSD_PERMIT_SHEET.pdf} download="SD-ADU-PERMIT-SHEET.pdf">
+          Download PDF
+        </a>
+        <a className={buttonClass} href={DSD_PERMIT_SHEET.png} download="SD-ADU-PERMIT-SHEET.png">
+          Download PNG
+        </a>
+        <a className={buttonClass} href={DSD_PERMIT_SHEET.dwg} download="SD-ADU-PERMIT-SHEET.dwg">
+          Download DWG
+        </a>
+      </div>
+    </div>
+  )
+}
+
 function contactLines(listing: Listing): { phone: string; email: string } {
   if (!isPublicContactVisible(listing.status)) {
     return {
@@ -225,6 +275,17 @@ function buildMarkdown(
         `- Status: ${badge}`,
       )
     }
+  }
+
+  if (meta.jurisdiction === 'city-dsd') {
+    lines.push(
+      '',
+      '## City of San Diego DSD permit sheet',
+      '- Preview: /permits/SD-ADU-PERMIT-SHEET.png',
+      '- PDF: /permits/SD-ADU-PERMIT-SHEET.pdf',
+      '- PNG: /permits/SD-ADU-PERMIT-SHEET.png',
+      '- DWG: /permits/SD-ADU-PERMIT-SHEET.dwg',
+    )
   }
 
   lines.push('', '## Jurisdiction checklist')
@@ -510,6 +571,7 @@ export function HandoffPage() {
             </select>
           </label>
         </div>
+        {meta.jurisdiction === 'city-dsd' ? <DsdPermitSheet /> : null}
       </section>
 
       <section className="print:hidden border-t border-slate/15 bg-white/25">
@@ -639,6 +701,12 @@ export function HandoffPage() {
               </button>
             </div>
           </div>
+
+          {meta.jurisdiction === 'city-dsd' ? (
+            <div className="mt-8">
+              <DsdPermitSheet tone="dark" />
+            </div>
+          ) : null}
 
           <div className="mt-8 border border-paper/15 bg-slate/40 px-5 py-6 print:mt-0 print:border-0 print:bg-white print:px-0 print:py-0 print:text-ink">
             <div className="hidden print:block">
