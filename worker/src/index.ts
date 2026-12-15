@@ -71,13 +71,9 @@ async function serveAssets(request: Request, env: Env): Promise<Response> {
     return json({ error: "Not found" }, 404);
   }
   const url = new URL(request.url);
-  let assetRequest = request;
-  if (url.pathname === "/directory" || url.pathname === "/directory/") {
-    const rewritten = new URL(request.url);
-    rewritten.pathname = "/directory.html";
-    assetRequest = new Request(rewritten.toString(), request);
-  }
-  const response = await env.ASSETS.fetch(assetRequest);
+  // directory.html is published as /directory by the asset handler.
+  // Rewriting to /directory.html makes that handler redirect back to /directory.
+  const response = await env.ASSETS.fetch(request);
   return withCorrectedContentType(url.pathname, response);
 }
 
