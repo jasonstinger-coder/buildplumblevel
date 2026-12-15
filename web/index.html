@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Build Plumb Level — Where Design, Engineering & Construction Meet. Curated San Diego AECO directory."
+      content="Build Plumb Level turns an existing AutoCAD workflow into a self-auditing production engine for CAD-driven design and engineering firms."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,10 +14,781 @@
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>Build Plumb Level — Where Design, Engineering & Construction Meet</title>
+    <title>Build Plumb Level — Self-Auditing AutoCAD Production</title>
+    <script>
+      ;(function () {
+        var path = location.pathname.replace(/\/+$/, '') || '/'
+        if (path !== '/') document.documentElement.classList.add('app-route')
+      })()
+    </script>
+    <style>
+      :root {
+        --vellum: #f7f5f0;
+        --ink: #1e293b;
+        --ink-soft: #334155;
+        --terracotta: #c26d4f;
+        --terracotta-deep: #a85a40;
+        --sage: #4d7c6f;
+        --line: rgba(30, 41, 59, 0.14);
+        --card: rgba(255, 252, 247, 0.92);
+        --display: 'Space Grotesk', ui-sans-serif, sans-serif;
+        --body: Figtree, ui-sans-serif, sans-serif;
+        --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: var(--body);
+        background-color: var(--vellum);
+        background-image:
+          linear-gradient(to right, rgba(30, 41, 59, 0.055) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(30, 41, 59, 0.055) 1px, transparent 1px);
+        background-size: 48px 48px;
+        text-rendering: optimizeLegibility;
+      }
+      img { max-width: 100%; height: auto; }
+      a { color: inherit; text-decoration: none; }
+      button, input, select { font: inherit; color: inherit; }
+      h1, h2, h3 { font-family: var(--display); line-height: 1.12; margin: 0; }
+      p { margin: 0; }
+
+      #root { display: none; }
+      html.app-route #landing { display: none; }
+      html.app-route #root { display: block; min-height: 100svh; }
+
+      .wrap { width: min(1120px, calc(100% - 2.5rem)); margin: 0 auto; }
+      .kicker {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--sage);
+      }
+      .section { padding: 4.5rem 0; }
+      .section + .section { border-top: 1px solid var(--line); }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(247, 245, 240, 0.92);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(10px);
+      }
+      .header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 4.5rem;
+      }
+      .logo { display: flex; align-items: center; }
+      .logo img { height: 2.4rem; width: auto; }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+      .nav a {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .nav a:hover { color: var(--terracotta); }
+      .cta, .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: var(--terracotta);
+        color: #fffaf6;
+        font-weight: 650;
+        padding: 0.7rem 1rem;
+        cursor: pointer;
+      }
+      .cta:hover, .btn:hover { background: var(--terracotta-deep); }
+      .menu-btn {
+        display: none;
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 0.45rem 0.7rem;
+        font-weight: 650;
+      }
+
+      .hero { padding: 4.5rem 0 1rem; }
+      .eyebrow {
+        display: inline-block;
+        border: 1px solid rgba(77, 124, 111, 0.45);
+        color: var(--sage);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.6rem;
+      }
+      .hero h1 {
+        max-width: 16ch;
+        margin-top: 1.1rem;
+        font-size: clamp(2.4rem, 5vw, 4.4rem);
+        font-weight: 650;
+      }
+      .lede {
+        max-width: 42rem;
+        margin-top: 1.25rem;
+        font-size: 1.08rem;
+        line-height: 1.6;
+        color: var(--ink-soft);
+      }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
+
+      .quote-card, .panel, .pillar, .area-copy, .firm, .compare, .banner {
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .quote-card {
+        margin-top: 2.5rem;
+        padding: 1.4rem 1.4rem 1.5rem;
+        border-left: 4px solid var(--terracotta);
+      }
+      .quote-card p {
+        margin-top: 0.8rem;
+        font-family: var(--display);
+        font-size: clamp(1.2rem, 2vw, 1.55rem);
+        line-height: 1.35;
+      }
+      .gate-label {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--terracotta);
+      }
+      .gate-title { margin-top: 0.35rem; font-size: 1.15rem; }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+        margin-top: 1.4rem;
+      }
+      .pillar, .pill {
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 1rem 1.05rem;
+        cursor: pointer;
+      }
+      .pillar[aria-pressed='true'], .pill[aria-selected='true'] {
+        border-color: var(--terracotta);
+        box-shadow: inset 3px 0 0 var(--terracotta);
+      }
+      .pillar small, .firm .tag, .pill span {
+        display: block;
+        margin-bottom: 0.35rem;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--sage);
+      }
+      .pillar strong, .pill { font-family: var(--display); font-size: 1.15rem; }
+      .drawer {
+        margin-top: 0.8rem;
+        padding: 1.2rem 1.3rem 1.35rem;
+      }
+      .drawer h3 { font-size: 1.35rem; }
+      .drawer ul { margin: 0.8rem 0 0; padding-left: 1.1rem; color: var(--ink-soft); }
+      .drawer li + li { margin-top: 0.35rem; }
+
+      .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
+      .area-copy { margin-top: 0.8rem; padding: 1.3rem 1.35rem 1.45rem; }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+      .chips span {
+        border: 1px solid var(--line);
+        padding: 0.25rem 0.5rem;
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+      }
+
+      .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.2rem; }
+      .tabs button {
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 0.5rem 0.75rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .tabs button[aria-selected='true'] {
+        background: var(--terracotta);
+        border-color: var(--terracotta);
+        color: #fffaf6;
+      }
+      .firms {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+        margin-top: 1rem;
+      }
+      .firm { padding: 1rem 1.05rem 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+      .firm h3 { font-size: 1.25rem; }
+      .firm .city { color: var(--ink-soft); font-size: 0.92rem; }
+      .firm .tag {
+        align-self: flex-start;
+        border: 1px solid rgba(77, 124, 111, 0.45);
+        padding: 0.15rem 0.4rem;
+      }
+      .status { margin-top: 0.8rem; color: var(--ink-soft); font-size: 0.92rem; }
+
+      table { width: 100%; border-collapse: collapse; background: var(--card); }
+      th, td { border: 1px solid var(--line); padding: 0.8rem 0.85rem; text-align: left; vertical-align: top; }
+      th { font-family: var(--display); font-weight: 650; }
+      thead th:last-child, tbody td:last-child { background: rgba(194, 109, 79, 0.08); }
+      .banner {
+        margin-top: 1rem;
+        padding: 1.3rem 1.35rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--line);
+        padding: 2.5rem 0 2rem;
+        background: rgba(255, 252, 247, 0.72);
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 0.8fr 0.8fr;
+        gap: 1.5rem;
+      }
+      .site-footer h2 { font-size: 1rem; }
+      .site-footer a { display: block; margin-top: 0.45rem; color: var(--ink-soft); }
+      .site-footer a:hover { color: var(--terracotta); }
+      .fine { margin-top: 0.8rem; font-size: 0.78rem; line-height: 1.5; color: var(--ink-soft); }
+      .social { display: flex; gap: 0.8rem; margin-top: 0.7rem; }
+      .social a { margin-top: 0; }
+
+      .modal[hidden] { display: none; }
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background: rgba(30, 41, 59, 0.46);
+      }
+      .dialog {
+        width: min(32rem, 100%);
+        background: var(--vellum);
+        border: 1px solid var(--line);
+        padding: 1.3rem 1.3rem 1.4rem;
+      }
+      .dialog h2 { font-size: 1.6rem; }
+      form { display: grid; gap: 0.7rem; margin-top: 1rem; }
+      label { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 650; }
+      input, select {
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 0.6rem 0.65rem;
+      }
+      .form-actions { display: flex; gap: 0.6rem; align-items: center; }
+      .ghost {
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 0.7rem 0.9rem;
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .form-note { font-size: 0.88rem; color: var(--ink-soft); }
+
+      @media (max-width: 800px) {
+        .menu-btn { display: inline-flex; }
+        .nav {
+          display: none;
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 100%;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.8rem;
+          padding: 0.9rem 1.25rem 1.1rem;
+          background: var(--vellum);
+          border-bottom: 1px solid var(--line);
+        }
+        .nav.open { display: flex; }
+        .grid-2, .firms, .footer-grid, .banner { grid-template-columns: 1fr; display: grid; }
+        .banner { align-items: flex-start; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+    </style>
   </head>
   <body>
+    <div id="landing">
+      <header class="site-header">
+        <div class="wrap header-bar">
+          <a class="logo" href="/" aria-label="Build Plumb Level">
+            <img src="/brand/Logo/Full-Color.svg" alt="Build Plumb Level" width="1200" height="600" />
+          </a>
+          <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+          <nav id="site-nav" class="nav" aria-label="Primary">
+            <a href="#how-it-works">How It Works</a>
+            <a href="#practice-areas">Practice Areas</a>
+            <a href="#directory">Firm Directory</a>
+            <a href="#why-autocad">Why AutoCAD-Native</a>
+            <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="wrap">
+            <p class="eyebrow">AI Enablement for CAD-Driven Design &amp; Engineering Firms</p>
+            <h1>Turn Your Existing AutoCAD Into a Self-Auditing Production Engine</h1>
+            <p class="lede">
+              Handoffs between architects, engineers, and builders break down when critical code criteria, schedules, and special-inspection callouts get lost in manual CAD production. Build Plumb Level generates stamp-ready permit sets from a concise brief—and blocks incomplete files from saving before a PE ever opens AutoCAD.
+            </p>
+            <div class="hero-actions">
+              <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="how-it-works">
+          <div class="wrap">
+            <p class="kicker">01 / Operational Impact</p>
+            <h2 style="margin-top: 0.6rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">Four Pillars of Engineering Leverage</h2>
+            <article class="quote-card">
+              <p class="gate-label">Hard QSAVE Enforcement</p>
+              <h3 class="gate-title">Built-In Pre-Submittal Quality Gate</h3>
+              <p>
+                Our system doesn’t just draw sheets—it runs an automated municipal code and plan-check audit before a file can even save, catching missing design criteria or callouts before a PE ever opens AutoCAD.
+              </p>
+            </article>
+            <div class="grid-2" role="group" aria-label="Four pillars">
+              <button class="pillar" type="button" aria-pressed="true" data-pillar="precision">
+                <small>01</small>
+                <strong>Higher Precision</strong>
+              </button>
+              <button class="pillar" type="button" aria-pressed="false" data-pillar="turnaround">
+                <small>02</small>
+                <strong>Rapid Turnaround</strong>
+              </button>
+              <button class="pillar" type="button" aria-pressed="false" data-pillar="margin">
+                <small>03</small>
+                <strong>Higher Margin</strong>
+              </button>
+              <button class="pillar" type="button" aria-pressed="false" data-pillar="adoption">
+                <small>04</small>
+                <strong>Frictionless Adoption</strong>
+              </button>
+            </div>
+            <div class="drawer panel" id="pillar-drawer" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="section" id="practice-areas">
+          <div class="wrap">
+            <p class="kicker">02 / Practice Areas</p>
+            <h2 style="margin-top: 0.6rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">Four CAD-driven verticals</h2>
+            <div class="pills" role="tablist" aria-label="Practice areas">
+              <button class="pill" type="button" role="tab" aria-selected="true" data-area="structural"><span>Structural</span>Structural Engineering Firms</button>
+              <button class="pill" type="button" role="tab" aria-selected="false" data-area="architects"><span>Architectural</span>Boutique Residential &amp; ADU Architects</button>
+              <button class="pill" type="button" role="tab" aria-selected="false" data-area="mep"><span>MEP</span>MEP &amp; Title-24 Engineering Studios</button>
+              <button class="pill" type="button" role="tab" aria-selected="false" data-area="civil"><span>Civil</span>Civil &amp; Land-Development Consultants</button>
+            </div>
+            <div class="area-copy" id="area-panel" role="tabpanel"></div>
+          </div>
+        </section>
+
+        <section class="section" id="directory">
+          <div class="wrap">
+            <p class="kicker">03 / San Diego Firm Directory</p>
+            <h2 id="directory-heading" style="margin-top: 0.6rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">Firms that already live in CAD</h2>
+            <p class="lede">Structural engineers, architects, MEP studios, and civil consultants. General contractors, trades, and septic listings stay off this view.</p>
+            <div class="tabs" role="tablist" aria-label="Directory disciplines">
+              <button type="button" role="tab" aria-selected="true" data-vertical="structural">Structural Engineers</button>
+              <button type="button" role="tab" aria-selected="false" data-vertical="architects">Architects</button>
+              <button type="button" role="tab" aria-selected="false" data-vertical="mep">MEP Engineers</button>
+              <button type="button" role="tab" aria-selected="false" data-vertical="civil">Civil Consultants</button>
+            </div>
+            <p class="status" id="directory-status">Loading listings…</p>
+            <ul class="firms" id="firm-list"></ul>
+          </div>
+        </section>
+
+        <section class="section" id="why-autocad">
+          <div class="wrap">
+            <p class="kicker">04 / Workflow Comparison</p>
+            <h2 style="margin-top: 0.6rem; margin-bottom: 1rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">Why AutoCAD-native</h2>
+            <div class="compare">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col"></th>
+                    <th scope="col">Traditional Manual CAD</th>
+                    <th scope="col">Bloated Enterprise BIM</th>
+                    <th scope="col">Build Plumb Level</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Where the work happens</th>
+                    <td>The AutoCAD files the firm already owns, redrawn by hand.</td>
+                    <td>A new model platform the studio has to staff and maintain.</td>
+                    <td>The same AutoCAD drawings. The sheet is generated from a short brief.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">When errors show up</th>
+                    <td>After a PE opens the file and starts redlines.</td>
+                    <td>When the model, the sheet, and the office standard drift apart.</td>
+                    <td>Before save. Missing criteria and callouts block QSAVE.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Fit for 5–15 people</th>
+                    <td>Familiar, and slow once every sheet repeats the same notes.</td>
+                    <td>Priced and staffed for a larger production office.</td>
+                    <td>A production engine on the CAD seats the firm already pays for.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">What gets saved</th>
+                    <td>Whatever the drafter finished, including blank cells.</td>
+                    <td>A published sheet, if someone remembered the export.</td>
+                    <td>A file that already passed the municipal plan-check gate.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="banner">
+              <div>
+                <h3>See the gate on one of your sheets.</h3>
+                <p class="lede" style="margin-top: 0.4rem">Fifteen minutes. Your AutoCAD workflow, not a new platform.</p>
+              </div>
+              <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="wrap footer-grid">
+          <div>
+            <h2>Build Plumb Level</h2>
+            <p class="fine">
+              A production engine and San Diego firm directory for CAD-driven design and engineering studios. Build Plumb Level is not an architecture, engineering, or contracting firm. Content is informational and is not professional advice. Confirm permit requirements with the local jurisdiction.
+            </p>
+            <div class="social">
+              <a href="https://www.youtube.com/@buildplumblevel" target="_blank" rel="noreferrer">YouTube</a>
+              <a href="https://www.instagram.com/buildplumblevel" target="_blank" rel="noreferrer">Instagram</a>
+              <a href="https://www.linkedin.com/company/buildplumblevel" target="_blank" rel="noreferrer">LinkedIn</a>
+            </div>
+          </div>
+          <div>
+            <h2>On this page</h2>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#practice-areas">Practice Areas</a>
+            <a href="#directory">Firm Directory</a>
+            <a href="#why-autocad">Why AutoCAD-Native</a>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <a href="/adu-guide">SD ADU Guide</a>
+            <a href="/permit-cheat-sheet">Permit Cheat Sheet</a>
+          </div>
+        </div>
+      </footer>
+
+      <div class="modal" id="walkthrough-modal" hidden>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="walkthrough-title">
+          <p class="kicker">Pilot booking</p>
+          <h2 id="walkthrough-title">15-Minute Walkthrough</h2>
+          <p class="form-note" style="margin-top: 0.55rem">Tell us who to sit with. We use the same firm intake the directory already stores.</p>
+          <form id="walkthrough-form">
+            <label>Your name<input name="contact_name" required autocomplete="name" /></label>
+            <label>Firm<input name="firm_name" required autocomplete="organization" /></label>
+            <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
+            <label>Phone<input name="phone" type="tel" required autocomplete="tel" /></label>
+            <label>Website<input name="website_url" type="url" required placeholder="https://" /></label>
+            <label>Practice area
+              <select name="discipline" required>
+                <option value="Structural Engineering">Structural Engineering</option>
+                <option value="Architecture">Residential &amp; ADU Architecture</option>
+                <option value="MEP">MEP &amp; Title 24</option>
+                <option value="Civil">Civil &amp; Land Development</option>
+              </select>
+            </label>
+            <p class="form-note" id="walkthrough-message" role="status"></p>
+            <div class="form-actions">
+              <button class="btn" type="submit">Request the walkthrough</button>
+              <button class="ghost" type="button" data-close-walkthrough>Close</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module">
+      const path = location.pathname.replace(/\/+$/, '') || '/'
+      if (path !== '/') {
+        document.getElementById('root').hidden = false
+        await import('/src/main.tsx')
+      } else {
+        const pillars = {
+          precision: {
+            title: 'Higher Precision',
+            points: [
+              'The audit runs before QSAVE. A miss quits the console so the script cannot save the sheet.',
+              'Structural sheets must carry ASCE 7-22, wind, seismic, soil, and a DS-103 determination.',
+              'Architectural sheets fail on blank or TBD zoning cells, missing egress or tempered-glazing notes, a missing CF1R block, or WUI/VHFHSZ without Chapter 7A.',
+              'MEP tags must match a schedule row. MCA, MOCP, and AIC cannot be blank. Panel ampacity must match the single-line.',
+              'Civil sheets fail on a blank benchmark or FEMA zone, an earthwork table that does not balance, a PDP threshold without DS-560 BMPs, or missing rainy-season erosion control.',
+            ],
+          },
+          turnaround: {
+            title: 'Rapid Turnaround',
+            points: [
+              'Titleblock, schedules, details, and notes are drawn with the sheet in one AutoCAD pass.',
+              'The drafter does not start a second cycle to paste the code block back in.',
+              'A failed gate stops the file before it is handed to the PE.',
+            ],
+          },
+          margin: {
+            title: 'Higher Margin',
+            points: [
+              'Principals open a sheet that already carries the municipal notes.',
+              'Review time stays on engineering judgment and the stamp.',
+              'Repeated San Diego criteria are not retyped on every ADU set.',
+            ],
+          },
+          adoption: {
+            title: 'Frictionless Adoption',
+            points: [
+              'The check runs on the DWG the studio already produces.',
+              'There is no enterprise BIM migration and no new CAD platform.',
+              'The working file stays the working file. Save is the check.',
+            ],
+          },
+        }
+
+        const areas = {
+          structural: {
+            title: 'Structural Engineering Firms',
+            body: 'Foundation, roof framing, and braced-wall sheets for San Diego residential and ADU sets. The gate checks the design-criteria block and the DS-103 call before the file can save.',
+            chips: ['S101–S103', 'ASCE 7-22', 'DS-103'],
+          },
+          architects: {
+            title: 'Boutique Residential & ADU Architects',
+            body: 'Cover, site, floor plan, and CALGreen sheets. Zoning math is filled in, egress and tempered glazing are noted, and Title 24 registration is on the sheet.',
+            chips: ['A0.1–A5.0', 'CRC/CBC', 'CALGreen', 'CF1R'],
+          },
+          mep: {
+            title: 'MEP & Title-24 Engineering Studios',
+            body: 'Mechanical, electrical, and plumbing sheets for coastal CZ-7 and inland CZ-10. Equipment marks, fault current, and ventilation each have a schedule home.',
+            chips: ['M101/E101/P101', 'CZ-7/CZ-10', 'ASHRAE 62.2'],
+          },
+          civil: {
+            title: 'Civil & Land-Development Consultants',
+            body: 'Grading, utilities, and storm-water sheets. Benchmark, flood zone, earthwork balance, and the DS-560 intake are on the set before save.',
+            chips: ['C101–C103', 'DS-560 BMP', 'NAVD88 datum'],
+          },
+        }
+
+        const labels = {
+          structural: 'Structural Engineers',
+          architects: 'Architects',
+          mep: 'MEP Engineers',
+          civil: 'Civil Consultants',
+        }
+
+        function renderPillar(key) {
+          const item = pillars[key]
+          const drawer = document.getElementById('pillar-drawer')
+          drawer.innerHTML =
+            '<h3>' +
+            item.title +
+            '</h3><ul>' +
+            item.points.map((point) => '<li>' + point + '</li>').join('') +
+            '</ul>'
+          document.querySelectorAll('[data-pillar]').forEach((button) => {
+            button.setAttribute('aria-pressed', button.getAttribute('data-pillar') === key ? 'true' : 'false')
+          })
+        }
+
+        function renderArea(key) {
+          const item = areas[key]
+          const panel = document.getElementById('area-panel')
+          panel.innerHTML =
+            '<h3>' +
+            item.title +
+            '</h3><p class="lede" style="margin-top:0.6rem">' +
+            item.body +
+            '</p><div class="chips">' +
+            item.chips.map((chip) => '<span>' + chip + '</span>').join('') +
+            '</div>'
+          document.querySelectorAll('[data-area]').forEach((button) => {
+            button.setAttribute('aria-selected', button.getAttribute('data-area') === key ? 'true' : 'false')
+          })
+        }
+
+        function verticalOf(listing) {
+          const specialty = String(listing.specialty || '').toLowerCase()
+          const zones = Array.isArray(listing.zone_tags) ? listing.zone_tags.join(' ').toLowerCase() : ''
+          const blob = specialty + ' ' + zones
+          const excluded = /general contractor|\btrade\b|septic|owts|underground grading/
+          if (excluded.test(blob) && !/structural|architect|civil|mechanical|electrical|mep/.test(specialty)) {
+            return null
+          }
+          if (/structural/.test(specialty)) return 'structural'
+          if (/mechanical|electrical|\bmep\b|title\s*-?\s*24|hvac/.test(blob)) return 'mep'
+          if (/civil|land development|land survey|grading/.test(specialty) && !/septic|owts/.test(specialty)) {
+            return 'civil'
+          }
+          if (/architect|designer/.test(specialty) || listing.discipline === 'Build') {
+            if (listing.discipline === 'Level') return null
+            return 'architects'
+          }
+          if (listing.discipline === 'Level') return null
+          return null
+        }
+
+        let listings = []
+        let activeVertical = 'structural'
+
+        function renderFirms() {
+          const list = document.getElementById('firm-list')
+          const rows = listings.filter((row) => verticalOf(row) === activeVertical)
+          const status = document.getElementById('directory-status')
+          status.textContent = rows.length + ' ' + labels[activeVertical].toLowerCase()
+          if (!rows.length) {
+            list.innerHTML =
+              '<li class="firm"><h3>No firms in this view yet.</h3><p class="city">Link a ' +
+              labels[activeVertical].toLowerCase().replace(/s$/, '') +
+              ' website to appear here.</p><a class="cta" href="/apply">Link Your Firm\'s Website</a></li>'
+            return
+          }
+          list.innerHTML = rows
+            .map((row) => {
+              const city = [row.city, row.zip].filter(Boolean).join(' ')
+              const name = String(row.firm_name || '')
+              return (
+                '<li class="firm"><span class="tag">' +
+                labels[activeVertical] +
+                '</span><h3>' +
+                name.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]) +
+                '</h3><p class="city">' +
+                (city || 'San Diego') +
+                '</p><a class="cta" href="/apply">Link Your Firm\'s Website</a></li>'
+              )
+            })
+            .join('')
+        }
+
+        async function loadDirectory() {
+          const status = document.getElementById('directory-status')
+          try {
+            const res = await fetch('/api/listings')
+            if (!res.ok) throw new Error('Directory request failed (' + res.status + ')')
+            const data = await res.json()
+            listings = data.listings || data.firms || []
+            renderFirms()
+          } catch (error) {
+            status.textContent = error instanceof Error ? error.message : 'Failed to load directory'
+          }
+        }
+
+        document.querySelectorAll('[data-pillar]').forEach((button) => {
+          button.addEventListener('click', () => renderPillar(button.getAttribute('data-pillar')))
+        })
+        document.querySelectorAll('[data-area]').forEach((button) => {
+          button.addEventListener('click', () => renderArea(button.getAttribute('data-area')))
+        })
+        document.querySelectorAll('[data-vertical]').forEach((button) => {
+          button.addEventListener('click', () => {
+            activeVertical = button.getAttribute('data-vertical')
+            document.querySelectorAll('[data-vertical]').forEach((tab) => {
+              tab.setAttribute('aria-selected', tab === button ? 'true' : 'false')
+            })
+            renderFirms()
+          })
+        })
+
+        const menu = document.querySelector('.menu-btn')
+        const nav = document.getElementById('site-nav')
+        menu.addEventListener('click', () => {
+          const open = nav.classList.toggle('open')
+          menu.setAttribute('aria-expanded', open ? 'true' : 'false')
+          menu.textContent = open ? 'Close' : 'Menu'
+        })
+        nav.addEventListener('click', (event) => {
+          if (event.target.closest('a')) {
+            nav.classList.remove('open')
+            menu.setAttribute('aria-expanded', 'false')
+            menu.textContent = 'Menu'
+          }
+        })
+
+        const modal = document.getElementById('walkthrough-modal')
+        const form = document.getElementById('walkthrough-form')
+        const message = document.getElementById('walkthrough-message')
+        function openModal() {
+          modal.hidden = false
+          form.contact_name.focus()
+        }
+        function closeModal() {
+          modal.hidden = true
+        }
+        document.querySelectorAll('[data-open-walkthrough]').forEach((button) => {
+          button.addEventListener('click', openModal)
+        })
+        modal.querySelector('[data-close-walkthrough]').addEventListener('click', closeModal)
+        modal.addEventListener('click', (event) => {
+          if (event.target === modal) closeModal()
+        })
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !modal.hidden) closeModal()
+        })
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault()
+          message.textContent = 'Sending…'
+          const body = Object.fromEntries(new FormData(form).entries())
+          try {
+            const res = await fetch('/api/claim-apply', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                kind: 'apply',
+                firm_name: body.firm_name,
+                contact_name: body.contact_name,
+                email: body.email,
+                phone: body.phone,
+                website_url: body.website_url,
+                discipline: body.discipline,
+                notes: '15-Minute Walkthrough pilot',
+                tech_stack: ['AutoCAD'],
+              }),
+            })
+            const payload = await res.json().catch(() => ({}))
+            if (!res.ok) throw new Error(payload.error || 'Request failed')
+            message.textContent = 'Walkthrough requested. We will confirm a 15-minute time.'
+            form.reset()
+          } catch (error) {
+            message.textContent = error instanceof Error ? error.message : 'Request failed'
+          }
+        })
+
+        renderPillar('precision')
+        renderArea('structural')
+        loadDirectory()
+      }
+    </script>
   </body>
 </html>
