@@ -150,6 +150,50 @@
         color: var(--ink-soft);
       }
       .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        margin-top: 1.6rem;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .metrics div { padding: 1rem 1.05rem 1.1rem; }
+      .metrics div + div { border-left: 1px solid var(--line); }
+      .metrics strong {
+        display: block;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        color: var(--sage);
+      }
+      .metrics p { margin-top: 0.4rem; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.45; }
+      .hook {
+        margin: 0 0 0.9rem;
+        padding: 0.9rem 1rem;
+        border-left: 4px solid var(--terracotta);
+        background: rgba(194, 109, 79, 0.08);
+      }
+      .hook span, .steps span, .blocked {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--terracotta);
+      }
+      .hook p { margin-top: 0.45rem; font-family: var(--display); font-size: 1.08rem; line-height: 1.4; }
+      .blocked { display: block; margin-top: 1rem; color: var(--sage); }
+      .gate-list { margin: 0.55rem 0 0; padding-left: 1.1rem; color: var(--ink-soft); }
+      .gate-list li + li { margin-top: 0.35rem; }
+      .steps {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 0.8rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .steps p { margin-top: 0.35rem; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.45; }
+      .dialog .steps { grid-template-columns: 1fr; margin-bottom: 0.2rem; }
 
       .quote-card, .panel, .pillar, .area-copy, .firm, .compare, .banner {
         background: var(--card);
@@ -344,7 +388,8 @@
           border-bottom: 1px solid var(--line);
         }
         .nav.open { display: flex; }
-        .grid-2, .firms, .footer-grid, .banner { grid-template-columns: 1fr; display: grid; }
+        .grid-2, .firms, .footer-grid, .banner, .metrics, .steps { grid-template-columns: 1fr; display: grid; }
+        .metrics div + div { border-left: 0; border-top: 1px solid var(--line); }
         .banner { align-items: flex-start; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -380,6 +425,20 @@
             </p>
             <div class="hero-actions">
               <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
+            </div>
+            <div class="metrics">
+              <div>
+                <strong>100% Local Execution</strong>
+                <p>Runs inside your existing AutoCAD with zero cloud file uploads.</p>
+              </div>
+              <div>
+                <strong>Hard QSAVE Audit Gate</strong>
+                <p>Blocks incomplete sheets from saving before a PE opens the file.</p>
+              </div>
+              <div>
+                <strong>DSD / PDS Code-Aligned</strong>
+                <p>Built around City &amp; County of San Diego plan-check triggers.</p>
+              </div>
             </div>
           </div>
         </section>
@@ -476,7 +535,21 @@
             <div class="banner">
               <div>
                 <h3>See the gate on one of your sheets.</h3>
-                <p class="lede" style="margin-top: 0.4rem">Fifteen minutes. Your AutoCAD workflow, not a new platform.</p>
+                <p class="lede" style="margin-top: 0.4rem">Fifteen minutes. Your AutoCAD workflow, not a new platform. No obligation.</p>
+                <ol class="steps">
+                  <li>
+                    <span>01 / 15-Min Sheet Review</span>
+                    <p>Show us one repetitive permit sheet set your team builds every week.</p>
+                  </li>
+                  <li>
+                    <span>02 / Custom Titleblock &amp; Gate Setup</span>
+                    <p>We map your existing AutoCAD layers, titleblocks, and San Diego checklist rules.</p>
+                  </li>
+                  <li>
+                    <span>03 / Local Pilot Run</span>
+                    <p>Test the automated builder and QSAVE audit gate on a real project inside your office.</p>
+                  </li>
+                </ol>
               </div>
               <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
             </div>
@@ -516,7 +589,21 @@
         <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="walkthrough-title">
           <p class="kicker">Pilot booking</p>
           <h2 id="walkthrough-title">15-Minute Walkthrough</h2>
-          <p class="form-note" style="margin-top: 0.55rem">Tell us who to sit with. We use the same firm intake the directory already stores.</p>
+          <p class="form-note" style="margin-top: 0.55rem">No obligation. Tell us who to sit with. We use the same firm intake the directory already stores.</p>
+          <ol class="steps">
+            <li>
+              <span>01 / 15-Min Sheet Review</span>
+              <p>Show us one repetitive permit sheet set your team builds every week.</p>
+            </li>
+            <li>
+              <span>02 / Custom Titleblock &amp; Gate Setup</span>
+              <p>We map your existing AutoCAD layers, titleblocks, and San Diego checklist rules.</p>
+            </li>
+            <li>
+              <span>03 / Local Pilot Run</span>
+              <p>Test the automated builder and QSAVE audit gate on a real project inside your office.</p>
+            </li>
+          </ol>
           <form id="walkthrough-form">
             <label>Your name<input name="contact_name" required autocomplete="name" /></label>
             <label>Firm<input name="firm_name" required autocomplete="organization" /></label>
@@ -570,23 +657,51 @@
           structural: {
             title: 'Structural Engineering Firms',
             body: 'Foundation, roof framing, and braced-wall sheets for San Diego residential and ADU sets. The gate checks the design-criteria block and the DS-103 call before the file can save.',
+            hook: 'How many hours each week do your PEs spend redlining missing ASCE 7-22 criteria, hold-down tags, or DS-103 special-inspection notes before a set goes to DSD?',
+            blocked: [
+              'Missing ASCE 7-22 wind/seismic design criteria on S101.',
+              'Unverified deferred truss/submittal notes on S102.',
+              'Missing DS-103 / PDS 675 special-inspection triggers or blank schedule cells (TBD).',
+            ],
             chips: ['S101–S103', 'ASCE 7-22', 'DS-103'],
           },
           architects: {
             title: 'Boutique Residential & ADU Architects',
             body: 'Cover, site, floor plan, and CALGreen sheets. Zoning math is filled in, egress and tempered glazing are noted, and Title 24 registration is on the sheet.',
+            hook: 'When you take on an ADU or custom remodel, how long does it take a drafter just to build the cover sheet, zoning/FAR matrix, and CALGreen/Title-24 setup before actual design starts?',
+            blocked: [
+              'Blank or TBD Floor Area Ratio (FAR), lot coverage, or height cells on A0.1.',
+              'Missing CRC egress opening (5.7 / 5.0 sq ft) or tempered glazing (R308.4) tags on A2.0.',
+              'Missing Title-24 CF1R block or Chapter 7A WUI/VHFHSZ assembly notes when flagged.',
+            ],
             chips: ['A0.1–A5.0', 'CRC/CBC', 'CALGreen', 'CF1R'],
           },
           mep: {
             title: 'MEP & Title-24 Engineering Studios',
             body: 'Mechanical, electrical, and plumbing sheets for coastal CZ-7 and inland CZ-10. Equipment marks, fault current, and ventilation each have a schedule home.',
+            hook: 'How often does a Title-24 note mismatch or an un-updated equipment tag between your load spreadsheet and your AutoCAD schedule cause a plan-check comment?',
+            blocked: [
+              'Orphaned model-space tags (HP-*, EF-*, WH-*, PANEL-*) missing a matching schedule row.',
+              'Blank MCA/MOCP or AIC fault-current ratings.',
+              'Missing San Diego Climate Zone (CZ-7 coastal / CZ-10 inland) Title-24 notes or ASHRAE 62.2 ventilation table.',
+            ],
             chips: ['M101/E101/P101', 'CZ-7/CZ-10', 'ASHRAE 62.2'],
           },
           civil: {
             title: 'Civil & Land-Development Consultants',
             body: 'Grading, utilities, and storm-water sheets. Benchmark, flood zone, earthwork balance, and the DS-560 intake are on the set before save.',
+            hook: 'How much time goes into re-formatting City vs. County grading notes, impervious area tables, and DS-560 BMP sheets on every small infill or custom lot?',
+            blocked: [
+              'Missing NAVD88 vertical benchmark or FEMA Flood Zone designation on C101.',
+              'Unbalanced earthwork cut/fill/import/export math.',
+              'Net new impervious area crossing 2,500 / 5,000 sq ft PDP thresholds without DS-560 BMP details on C103.',
+            ],
             chips: ['C101–C103', 'DS-560 BMP', 'NAVD88 datum'],
           },
+        }
+
+        function escapeHtml(value) {
+          return String(value).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
         }
 
         function renderPillar(key) {
@@ -607,12 +722,16 @@
           const item = areas[key]
           const panel = document.getElementById('area-panel')
           panel.innerHTML =
-            '<h3>' +
-            item.title +
+            '<blockquote class="hook"><span>Sound Familiar?</span><p>' +
+            escapeHtml(item.hook) +
+            '</p></blockquote><h3>' +
+            escapeHtml(item.title) +
             '</h3><p class="lede" style="margin-top:0.6rem">' +
-            item.body +
-            '</p><div class="chips">' +
-            item.chips.map((chip) => '<span>' + chip + '</span>').join('') +
+            escapeHtml(item.body) +
+            '</p><span class="blocked">Blocked Before Save (QSAVE Gate)</span><ul class="gate-list">' +
+            item.blocked.map((line) => '<li>' + escapeHtml(line) + '</li>').join('') +
+            '</ul><div class="chips">' +
+            item.chips.map((chip) => '<span>' + escapeHtml(chip) + '</span>').join('') +
             '</div>'
           document.querySelectorAll('[data-area]').forEach((button) => {
             button.setAttribute('aria-selected', button.getAttribute('data-area') === key ? 'true' : 'false')
