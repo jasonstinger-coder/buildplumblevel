@@ -262,6 +262,17 @@
         color: var(--terracotta);
       }
       .gate-title { margin-top: 0.35rem; font-size: 1.15rem; }
+      .continuity {
+        margin-top: 1rem;
+        padding: 1.4rem 1.4rem 1.5rem;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--sage);
+      }
+      .continuity h3 { margin-top: 0.35rem; font-size: clamp(1.25rem, 2vw, 1.55rem); }
+      .continuity p { margin-top: 0.75rem; color: var(--ink-soft); line-height: 1.55; }
+      .continuity .chips span { color: var(--ink); }
+      .deliverables { margin-top: 1rem; }
 
       .grid-2 {
         display: grid;
@@ -576,6 +587,18 @@
                 </tbody>
               </table>
             </div>
+            <article class="continuity">
+              <p class="gate-label">Zero-Downtime Deadline Protection</p>
+              <h3>Immutable Cloud Backup &amp; Business Continuity</h3>
+              <p>
+                Most boutique firms keep active .dwg sets, titleblocks, and signed calculations trapped on a single office server behind a fragile VPN. Our AutoCAD enablement pairs local QSAVE quality gates with immutable cloud backup—automatically mirroring every QA-passed sheet off-site where it cannot be overwritten, corrupted, or locked by ransomware. If your office network goes down mid-deadline, your engineers keep drafting from home with full business continuity and zero lost sheets.
+              </p>
+              <div class="chips" aria-label="Continuity specifications">
+                <span>Off-Site QSAVE Mirroring</span>
+                <span>Tamper-Locked Archives</span>
+                <span>VPN-Free Remote Continuity</span>
+              </div>
+            </article>
             <div class="banner">
               <div>
                 <h3>See the gate on one of your sheets.</h3>
@@ -594,6 +617,9 @@
                     <p>Test the automated builder and QSAVE audit gate on a real project inside your office.</p>
                   </li>
                 </ol>
+                <ul class="gate-list deliverables">
+                  <li>Immutable QSAVE Cloud Backup &amp; Business Continuity Layer — Automated post-save mirroring of verified .dwg and PDF submittal sets to tamper-locked cloud storage, eliminating single-server failure risk and slow remote VPN dependencies.</li>
+                </ul>
               </div>
               <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
             </div>
@@ -648,6 +674,9 @@
               <p>Test the automated builder and QSAVE audit gate on a real project inside your office.</p>
             </li>
           </ol>
+          <ul class="gate-list deliverables">
+            <li>Immutable QSAVE Cloud Backup &amp; Business Continuity Layer — Automated post-save mirroring of verified .dwg and PDF submittal sets to tamper-locked cloud storage, eliminating single-server failure risk and slow remote VPN dependencies.</li>
+          </ul>
           <form id="walkthrough-form">
             <label>Your name<input name="contact_name" required autocomplete="name" /></label>
             <label>Firm<input name="firm_name" required autocomplete="organization" /></label>
