@@ -83,10 +83,15 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        min-height: 4.5rem;
+        min-height: 5.25rem;
+        padding-top: 0.7rem;
+        padding-bottom: 0.7rem;
       }
       .logo { display: flex; align-items: center; }
-      .logo img { height: 2.4rem; width: auto; }
+      .logo img { height: 52px; width: auto; }
+      @media (min-width: 801px) {
+        .logo img { height: 56px; }
+      }
       .nav {
         display: flex;
         align-items: center;
@@ -97,7 +102,8 @@
         font-weight: 600;
         color: var(--ink-soft);
       }
-      .nav a:hover { color: var(--terracotta); }
+      .nav a:hover,
+      .nav a[aria-current="page"] { color: var(--terracotta); }
       .cta, .btn {
         display: inline-flex;
         align-items: center;
@@ -340,10 +346,10 @@
           </a>
           <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
           <nav id="site-nav" class="nav" aria-label="Primary">
-            <a href="#how-it-works">How It Works</a>
-            <a href="#practice-areas">Practice Areas</a>
-            <a href="#directory">Firm Directory</a>
-            <a href="#why-autocad">Why AutoCAD-Native</a>
+            <a href="/#how-it-works">How It Works</a>
+            <a href="/#practice-areas">Practice Areas</a>
+            <a href="/#why-autocad">Why AutoCAD-Native</a>
+            <a href="/directory">Firm Directory</a>
             <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
           </nav>
         </div>
@@ -410,25 +416,9 @@
           </div>
         </section>
 
-        <section class="section" id="directory">
-          <div class="wrap">
-            <p class="kicker">03 / San Diego Firm Directory</p>
-            <h2 id="directory-heading" style="margin-top: 0.6rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">Firms that already live in CAD</h2>
-            <p class="lede">Structural engineers, architects, MEP studios, and civil consultants. General contractors, trades, and septic listings stay off this view.</p>
-            <div class="tabs" role="tablist" aria-label="Directory disciplines">
-              <button type="button" role="tab" aria-selected="true" data-vertical="structural">Structural Engineers</button>
-              <button type="button" role="tab" aria-selected="false" data-vertical="architects">Architects</button>
-              <button type="button" role="tab" aria-selected="false" data-vertical="mep">MEP Engineers</button>
-              <button type="button" role="tab" aria-selected="false" data-vertical="civil">Civil Consultants</button>
-            </div>
-            <p class="status" id="directory-status">Loading listings…</p>
-            <ul class="firms" id="firm-list"></ul>
-          </div>
-        </section>
-
         <section class="section" id="why-autocad">
           <div class="wrap">
-            <p class="kicker">04 / Workflow Comparison</p>
+            <p class="kicker">03 / Workflow Comparison</p>
             <h2 style="margin-top: 0.6rem; margin-bottom: 1rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">Why AutoCAD-native</h2>
             <div class="compare">
               <table>
@@ -494,10 +484,10 @@
           </div>
           <div>
             <h2>On this page</h2>
-            <a href="#how-it-works">How It Works</a>
-            <a href="#practice-areas">Practice Areas</a>
-            <a href="#directory">Firm Directory</a>
-            <a href="#why-autocad">Why AutoCAD-Native</a>
+            <a href="/#how-it-works">How It Works</a>
+            <a href="/#practice-areas">Practice Areas</a>
+            <a href="/#why-autocad">Why AutoCAD-Native</a>
+            <a href="/directory">Firm Directory</a>
           </div>
           <div>
             <h2>Resources</h2>
@@ -602,13 +592,6 @@
           },
         }
 
-        const labels = {
-          structural: 'Structural Engineers',
-          architects: 'Architects',
-          mep: 'MEP Engineers',
-          civil: 'Civil Consultants',
-        }
-
         function renderPillar(key) {
           const item = pillars[key]
           const drawer = document.getElementById('pillar-drawer')
@@ -639,88 +622,12 @@
           })
         }
 
-        function verticalOf(listing) {
-          const specialty = String(listing.specialty || '').toLowerCase()
-          const zones = Array.isArray(listing.zone_tags) ? listing.zone_tags.join(' ').toLowerCase() : ''
-          const blob = specialty + ' ' + zones
-          const excluded = /general contractor|\btrade\b|septic|owts|underground grading/
-          if (excluded.test(blob) && !/structural|architect|civil|mechanical|electrical|mep/.test(specialty)) {
-            return null
-          }
-          if (/structural/.test(specialty)) return 'structural'
-          if (/mechanical|electrical|\bmep\b|title\s*-?\s*24|hvac/.test(blob)) return 'mep'
-          if (/civil|land development|land survey|grading/.test(specialty) && !/septic|owts/.test(specialty)) {
-            return 'civil'
-          }
-          if (/architect|designer/.test(specialty) || listing.discipline === 'Build') {
-            if (listing.discipline === 'Level') return null
-            return 'architects'
-          }
-          if (listing.discipline === 'Level') return null
-          return null
-        }
-
-        let listings = []
-        let activeVertical = 'structural'
-
-        function renderFirms() {
-          const list = document.getElementById('firm-list')
-          const rows = listings.filter((row) => verticalOf(row) === activeVertical)
-          const status = document.getElementById('directory-status')
-          status.textContent = rows.length + ' ' + labels[activeVertical].toLowerCase()
-          if (!rows.length) {
-            list.innerHTML =
-              '<li class="firm"><h3>No firms in this view yet.</h3><p class="city">Link a ' +
-              labels[activeVertical].toLowerCase().replace(/s$/, '') +
-              ' website to appear here.</p><a class="cta" href="/apply">Link Your Firm\'s Website</a></li>'
-            return
-          }
-          list.innerHTML = rows
-            .map((row) => {
-              const city = [row.city, row.zip].filter(Boolean).join(' ')
-              const name = String(row.firm_name || '')
-              return (
-                '<li class="firm"><span class="tag">' +
-                labels[activeVertical] +
-                '</span><h3>' +
-                name.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]) +
-                '</h3><p class="city">' +
-                (city || 'San Diego') +
-                '</p><a class="cta" href="/apply">Link Your Firm\'s Website</a></li>'
-              )
-            })
-            .join('')
-        }
-
-        async function loadDirectory() {
-          const status = document.getElementById('directory-status')
-          try {
-            const res = await fetch('/api/listings')
-            if (!res.ok) throw new Error('Directory request failed (' + res.status + ')')
-            const data = await res.json()
-            listings = data.listings || data.firms || []
-            renderFirms()
-          } catch (error) {
-            status.textContent = error instanceof Error ? error.message : 'Failed to load directory'
-          }
-        }
-
         document.querySelectorAll('[data-pillar]').forEach((button) => {
           button.addEventListener('click', () => renderPillar(button.getAttribute('data-pillar')))
         })
         document.querySelectorAll('[data-area]').forEach((button) => {
           button.addEventListener('click', () => renderArea(button.getAttribute('data-area')))
         })
-        document.querySelectorAll('[data-vertical]').forEach((button) => {
-          button.addEventListener('click', () => {
-            activeVertical = button.getAttribute('data-vertical')
-            document.querySelectorAll('[data-vertical]').forEach((tab) => {
-              tab.setAttribute('aria-selected', tab === button ? 'true' : 'false')
-            })
-            renderFirms()
-          })
-        })
-
         const menu = document.querySelector('.menu-btn')
         const nav = document.getElementById('site-nav')
         menu.addEventListener('click', () => {
@@ -787,7 +694,6 @@
 
         renderPillar('precision')
         renderArea('structural')
-        loadDirectory()
       }
     </script>
   </body>

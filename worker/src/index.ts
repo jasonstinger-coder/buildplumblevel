@@ -71,7 +71,13 @@ async function serveAssets(request: Request, env: Env): Promise<Response> {
     return json({ error: "Not found" }, 404);
   }
   const url = new URL(request.url);
-  const response = await env.ASSETS.fetch(request);
+  let assetRequest = request;
+  if (url.pathname === "/directory" || url.pathname === "/directory/") {
+    const rewritten = new URL(request.url);
+    rewritten.pathname = "/directory.html";
+    assetRequest = new Request(rewritten.toString(), request);
+  }
+  const response = await env.ASSETS.fetch(assetRequest);
   return withCorrectedContentType(url.pathname, response);
 }
 

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/brand/Icon/BPL-Mark.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Curated San Diego directory of structural engineers, architects, MEP studios, and civil consultants."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Firm Directory — Build Plumb Level</title>
+    <style>
+      :root {
+        --vellum: #f7f5f0;
+        --ink: #1e293b;
+        --ink-soft: #334155;
+        --terracotta: #c26d4f;
+        --terracotta-deep: #a85a40;
+        --sage: #4d7c6f;
+        --line: rgba(30, 41, 59, 0.14);
+        --card: rgba(255, 252, 247, 0.92);
+        --display: "Space Grotesk", ui-sans-serif, sans-serif;
+        --body: Figtree, ui-sans-serif, sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: var(--body);
+        background-color: var(--vellum);
+        background-image:
+          linear-gradient(to right, rgba(30, 41, 59, 0.055) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(30, 41, 59, 0.055) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+      img { max-width: 100%; height: auto; }
+      a { color: inherit; text-decoration: none; }
+      button, input, select { font: inherit; color: inherit; }
+      h1, h2, h3 { font-family: var(--display); line-height: 1.12; margin: 0; }
+      p { margin: 0; }
+      .wrap { width: min(1120px, calc(100% - 2.5rem)); margin: 0 auto; }
+      .kicker {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--sage);
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(247, 245, 240, 0.92);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(10px);
+      }
+      .header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 5.25rem;
+        padding-top: 0.7rem;
+        padding-bottom: 0.7rem;
+      }
+      .logo { display: flex; align-items: center; }
+      .logo img { height: 52px; width: auto; }
+      @media (min-width: 801px) {
+        .logo img { height: 56px; }
+      }
+      .nav { display: flex; align-items: center; gap: 1.25rem; }
+      .nav a { font-size: 0.92rem; font-weight: 600; color: var(--ink-soft); }
+      .nav a:hover, .nav a[aria-current="page"] { color: var(--terracotta); }
+      .cta, .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: var(--terracotta);
+        color: #fffaf6;
+        font-weight: 650;
+        padding: 0.7rem 1rem;
+        cursor: pointer;
+      }
+      .cta:hover, .btn:hover { background: var(--terracotta-deep); }
+      .menu-btn {
+        display: none;
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 0.45rem 0.7rem;
+        font-weight: 650;
+      }
+      .hero { padding: 3.5rem 0 1rem; }
+      .hero h1 {
+        max-width: 18ch;
+        margin-top: 0.7rem;
+        font-size: clamp(2.2rem, 4vw, 3.6rem);
+        font-weight: 650;
+      }
+      .lede {
+        max-width: 42rem;
+        margin-top: 1rem;
+        font-size: 1.08rem;
+        line-height: 1.6;
+        color: var(--ink-soft);
+      }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.4rem; }
+      .section { padding: 1.5rem 0 4.5rem; }
+      .firm, .banner {
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+      .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.4rem; }
+      .tabs button {
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 0.5rem 0.75rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .tabs button[aria-selected="true"] {
+        background: var(--terracotta);
+        border-color: var(--terracotta);
+        color: #fffaf6;
+      }
+      .firms {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+        margin-top: 1rem;
+        padding: 0;
+        list-style: none;
+      }
+      .firm { padding: 1rem 1.05rem 1.1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+      .firm h3 { font-size: 1.25rem; }
+      .firm .city { color: var(--ink-soft); font-size: 0.92rem; }
+      .firm .tag {
+        align-self: flex-start;
+        border: 1px solid rgba(77, 124, 111, 0.45);
+        padding: 0.15rem 0.4rem;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--sage);
+      }
+      .status { margin-top: 0.8rem; color: var(--ink-soft); font-size: 0.92rem; }
+      .site-footer {
+        border-top: 1px solid var(--line);
+        padding: 2.5rem 0 2rem;
+        background: rgba(255, 252, 247, 0.72);
+      }
+      .footer-grid { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: 1.5rem; }
+      .site-footer h2 { font-size: 1rem; }
+      .site-footer a { display: block; margin-top: 0.45rem; color: var(--ink-soft); }
+      .site-footer a:hover { color: var(--terracotta); }
+      .fine { margin-top: 0.8rem; font-size: 0.78rem; line-height: 1.5; color: var(--ink-soft); }
+      .social { display: flex; gap: 0.8rem; margin-top: 0.7rem; }
+      .social a { margin-top: 0; }
+      .modal[hidden] { display: none; }
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background: rgba(30, 41, 59, 0.46);
+      }
+      .dialog {
+        width: min(32rem, 100%);
+        background: var(--vellum);
+        border: 1px solid var(--line);
+        padding: 1.3rem 1.3rem 1.4rem;
+      }
+      .dialog h2 { font-size: 1.6rem; }
+      form { display: grid; gap: 0.7rem; margin-top: 1rem; }
+      label { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 650; }
+      input, select { border: 1px solid var(--line); background: #fff; padding: 0.6rem 0.65rem; }
+      .form-actions { display: flex; gap: 0.6rem; align-items: center; }
+      .ghost {
+        border: 1px solid var(--line);
+        background: transparent;
+        padding: 0.7rem 0.9rem;
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .form-note { font-size: 0.88rem; color: var(--ink-soft); }
+      @media (max-width: 800px) {
+        .menu-btn { display: inline-flex; }
+        .nav {
+          display: none;
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 100%;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.8rem;
+          padding: 0.9rem 1.25rem 1.1rem;
+          background: var(--vellum);
+          border-bottom: 1px solid var(--line);
+        }
+        .nav.open { display: flex; }
+        .firms, .footer-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-bar">
+        <a class="logo" href="/" aria-label="Build Plumb Level">
+          <img src="/brand/Logo/Full-Color.svg" alt="Build Plumb Level" width="1200" height="600" />
+        </a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav id="site-nav" class="nav" aria-label="Primary">
+          <a href="/#how-it-works">How It Works</a>
+          <a href="/#practice-areas">Practice Areas</a>
+          <a href="/#why-autocad">Why AutoCAD-Native</a>
+          <a href="/directory" aria-current="page">Firm Directory</a>
+          <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <p class="kicker">San Diego AEC directory</p>
+          <h1>Firms that already live in CAD</h1>
+          <p class="lede">
+            A curated list of structural engineers, architects, MEP studios, and civil consultants in San Diego. General contractors, trades, and septic listings stay off this page. Contact details unlock after a firm links its website.
+          </p>
+          <div class="hero-actions">
+            <button class="cta" type="button" data-open-claim>Link Your Firm's Website</button>
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="directory-heading">
+        <div class="wrap">
+          <h2 id="directory-heading" class="kicker">Four disciplines</h2>
+          <div class="tabs" role="tablist" aria-label="Directory disciplines">
+            <button type="button" role="tab" aria-selected="true" data-vertical="structural">Structural Engineers</button>
+            <button type="button" role="tab" aria-selected="false" data-vertical="architects">Architects</button>
+            <button type="button" role="tab" aria-selected="false" data-vertical="mep">MEP Engineers</button>
+            <button type="button" role="tab" aria-selected="false" data-vertical="civil">Civil Consultants</button>
+          </div>
+          <p class="status" id="directory-status">Loading listings…</p>
+          <ul class="firms" id="firm-list"></ul>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <h2>Build Plumb Level</h2>
+          <p class="fine">
+            A production engine and San Diego firm directory for CAD-driven design and engineering studios. Build Plumb Level is not an architecture, engineering, or contracting firm. Content is informational and is not professional advice. Confirm permit requirements with the local jurisdiction.
+          </p>
+          <div class="social">
+            <a href="https://www.youtube.com/@buildplumblevel" target="_blank" rel="noreferrer">YouTube</a>
+            <a href="https://www.instagram.com/buildplumblevel" target="_blank" rel="noreferrer">Instagram</a>
+            <a href="https://www.linkedin.com/company/buildplumblevel" target="_blank" rel="noreferrer">LinkedIn</a>
+          </div>
+        </div>
+        <div>
+          <h2>On this site</h2>
+          <a href="/#how-it-works">How It Works</a>
+          <a href="/#practice-areas">Practice Areas</a>
+          <a href="/#why-autocad">Why AutoCAD-Native</a>
+          <a href="/directory" aria-current="page">Firm Directory</a>
+        </div>
+        <div>
+          <h2>Resources</h2>
+          <a href="/adu-guide">SD ADU Guide</a>
+          <a href="/permit-cheat-sheet">Permit Cheat Sheet</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="modal" id="claim-modal" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="claim-title">
+        <p class="kicker">Firm claim</p>
+        <h2 id="claim-title">Link Your Firm's Website</h2>
+        <p class="form-note" style="margin-top: 0.55rem">Same intake the directory already stores. Verified cards then show the public website.</p>
+        <form id="claim-form">
+          <input type="hidden" name="listing_id" />
+          <label>Your name<input name="contact_name" required autocomplete="name" /></label>
+          <label>Firm<input name="firm_name" required autocomplete="organization" /></label>
+          <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
+          <label>Phone<input name="phone" type="tel" required autocomplete="tel" /></label>
+          <label>Website<input name="website_url" type="url" required placeholder="https://" /></label>
+          <label>Discipline
+            <select name="discipline" required>
+              <option value="Structural Engineering">Structural Engineering</option>
+              <option value="Architecture">Architecture</option>
+              <option value="MEP">MEP</option>
+              <option value="Civil">Civil</option>
+            </select>
+          </label>
+          <p class="form-note" id="claim-message" role="status"></p>
+          <div class="form-actions">
+            <button class="btn" type="submit">Submit link</button>
+            <button class="ghost" type="button" data-close-claim>Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="walkthrough-modal" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="walkthrough-title">
+        <p class="kicker">Pilot booking</p>
+        <h2 id="walkthrough-title">15-Minute Walkthrough</h2>
+        <form id="walkthrough-form">
+          <label>Your name<input name="contact_name" required autocomplete="name" /></label>
+          <label>Firm<input name="firm_name" required autocomplete="organization" /></label>
+          <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
+          <label>Phone<input name="phone" type="tel" required autocomplete="tel" /></label>
+          <label>Website<input name="website_url" type="url" required placeholder="https://" /></label>
+          <label>Practice area
+            <select name="discipline" required>
+              <option value="Structural Engineering">Structural Engineering</option>
+              <option value="Architecture">Residential &amp; ADU Architecture</option>
+              <option value="MEP">MEP &amp; Title 24</option>
+              <option value="Civil">Civil &amp; Land Development</option>
+            </select>
+          </label>
+          <p class="form-note" id="walkthrough-message" role="status"></p>
+          <div class="form-actions">
+            <button class="btn" type="submit">Request the walkthrough</button>
+            <button class="ghost" type="button" data-close-walkthrough>Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const labels = {
+        structural: 'Structural Engineers',
+        architects: 'Architects',
+        mep: 'MEP Engineers',
+        civil: 'Civil Consultants',
+      }
+      const disciplineValue = {
+        structural: 'Structural Engineering',
+        architects: 'Architecture',
+        mep: 'MEP',
+        civil: 'Civil',
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
+      }
+
+      function verticalOf(listing) {
+        const specialty = String(listing.specialty || '').toLowerCase()
+        const zones = Array.isArray(listing.zone_tags) ? listing.zone_tags.join(' ').toLowerCase() : ''
+        const blob = specialty + ' ' + zones
+        const excluded = /general contractor|\btrade\b|septic|owts|underground grading/
+        if (excluded.test(blob) && !/structural|architect|civil|mechanical|electrical|mep/.test(specialty)) return null
+        if (/structural/.test(specialty)) return 'structural'
+        if (/mechanical|electrical|\bmep\b|title\s*-?\s*24|hvac/.test(blob)) return 'mep'
+        if (/civil|land development|land survey|grading/.test(specialty) && !/septic|owts/.test(specialty)) return 'civil'
+        if (/architect|designer/.test(specialty) || listing.discipline === 'Build') {
+          if (listing.discipline === 'Level') return null
+          return 'architects'
+        }
+        if (listing.discipline === 'Level') return null
+        return null
+      }
+
+      let listings = []
+      let activeVertical = 'structural'
+      const claimModal = document.getElementById('claim-modal')
+      const claimForm = document.getElementById('claim-form')
+      const claimMessage = document.getElementById('claim-message')
+
+      function openClaim(prefill) {
+        claimForm.reset()
+        claimMessage.textContent = ''
+        claimForm.listing_id.value = prefill && prefill.id ? prefill.id : ''
+        claimForm.firm_name.value = prefill && prefill.name ? prefill.name : ''
+        claimForm.discipline.value = (prefill && prefill.discipline) || disciplineValue[activeVertical]
+        claimModal.hidden = false
+        claimForm.contact_name.focus()
+      }
+
+      function renderFirms() {
+        const list = document.getElementById('firm-list')
+        const rows = listings.filter((row) => verticalOf(row) === activeVertical)
+        const status = document.getElementById('directory-status')
+        status.textContent = rows.length + ' ' + labels[activeVertical].toLowerCase()
+        if (!rows.length) {
+          list.innerHTML = '<li class="firm"><h3>No firms in this view yet.</h3><p class="city">Link a firm website to appear with the ' + labels[activeVertical].toLowerCase() + '.</p><button class="cta" type="button" data-open-claim>Link Your Firm\'s Website</button></li>'
+          return
+        }
+        list.innerHTML = rows.map((row) => {
+          const city = [row.city, row.zip].filter(Boolean).join(' ') || 'San Diego'
+          return '<li class="firm"><span class="tag">' + labels[activeVertical] + '</span><h3>' + escapeHtml(row.firm_name || '') + '</h3><p class="city">' + escapeHtml(city) + '</p><button class="cta" type="button" data-open-claim data-id="' + escapeHtml(row.id || '') + '" data-name="' + escapeHtml(row.firm_name || '') + '">Link Your Firm\'s Website</button></li>'
+        }).join('')
+      }
+
+      document.getElementById('firm-list').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-open-claim]')
+        if (!button) return
+        openClaim({ id: button.getAttribute('data-id'), name: button.getAttribute('data-name'), discipline: disciplineValue[activeVertical] })
+      })
+      document.querySelectorAll('[data-vertical]').forEach((button) => {
+        button.addEventListener('click', () => {
+          activeVertical = button.getAttribute('data-vertical')
+          document.querySelectorAll('[data-vertical]').forEach((tab) => {
+            tab.setAttribute('aria-selected', tab === button ? 'true' : 'false')
+          })
+          renderFirms()
+        })
+      })
+      document.querySelector('[data-open-claim]').addEventListener('click', () => openClaim())
+
+      claimForm.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        claimMessage.textContent = 'Sending…'
+        const body = Object.fromEntries(new FormData(claimForm).entries())
+        try {
+          const res = await fetch('/api/claim-apply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              kind: body.listing_id ? 'claim' : 'apply',
+              listing_id: body.listing_id || undefined,
+              firm_name: body.firm_name,
+              contact_name: body.contact_name,
+              email: body.email,
+              phone: body.phone,
+              website_url: body.website_url,
+              discipline: body.discipline,
+              notes: 'Directory website link',
+            }),
+          })
+          const payload = await res.json().catch(() => ({}))
+          if (!res.ok) throw new Error(payload.error || 'Request failed')
+          claimMessage.textContent = 'Link received. The card stays gated until the website is verified.'
+          claimForm.reset()
+        } catch (error) {
+          claimMessage.textContent = error instanceof Error ? error.message : 'Request failed'
+        }
+      })
+      function closeClaim() { claimModal.hidden = true }
+      claimModal.querySelector('[data-close-claim]').addEventListener('click', closeClaim)
+      claimModal.addEventListener('click', (event) => { if (event.target === claimModal) closeClaim() })
+
+      const walkModal = document.getElementById('walkthrough-modal')
+      const walkForm = document.getElementById('walkthrough-form')
+      const walkMessage = document.getElementById('walkthrough-message')
+      function openWalk() { walkModal.hidden = false; walkForm.contact_name.focus() }
+      function closeWalk() { walkModal.hidden = true }
+      document.querySelectorAll('[data-open-walkthrough]').forEach((button) => button.addEventListener('click', openWalk))
+      walkModal.querySelector('[data-close-walkthrough]').addEventListener('click', closeWalk)
+      walkModal.addEventListener('click', (event) => { if (event.target === walkModal) closeWalk() })
+      walkForm.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        walkMessage.textContent = 'Sending…'
+        const body = Object.fromEntries(new FormData(walkForm).entries())
+        try {
+          const res = await fetch('/api/claim-apply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              kind: 'apply',
+              firm_name: body.firm_name,
+              contact_name: body.contact_name,
+              email: body.email,
+              phone: body.phone,
+              website_url: body.website_url,
+              discipline: body.discipline,
+              notes: '15-Minute Walkthrough pilot',
+              tech_stack: ['AutoCAD'],
+            }),
+          })
+          const payload = await res.json().catch(() => ({}))
+          if (!res.ok) throw new Error(payload.error || 'Request failed')
+          walkMessage.textContent = 'Walkthrough requested. We will confirm a 15-minute time.'
+          walkForm.reset()
+        } catch (error) {
+          walkMessage.textContent = error instanceof Error ? error.message : 'Request failed'
+        }
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return
+        if (!claimModal.hidden) closeClaim()
+        if (!walkModal.hidden) closeWalk()
+      })
+
+      const menu = document.querySelector('.menu-btn')
+      const nav = document.getElementById('site-nav')
+      menu.addEventListener('click', () => {
+        const open = nav.classList.toggle('open')
+        menu.setAttribute('aria-expanded', open ? 'true' : 'false')
+        menu.textContent = open ? 'Close' : 'Menu'
+      })
+
+      fetch('/api/listings')
+        .then((res) => {
+          if (!res.ok) throw new Error('Directory request failed (' + res.status + ')')
+          return res.json()
+        })
+        .then((data) => {
+          listings = data.listings || data.firms || []
+          renderFirms()
+        })
+        .catch((error) => {
+          document.getElementById('directory-status').textContent = error instanceof Error ? error.message : 'Failed to load directory'
+        })
+    </script>
+  </body>
+</html>
