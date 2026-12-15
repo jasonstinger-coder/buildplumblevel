@@ -1,6 +1,6 @@
 ﻿---
 name: sd-structural-museum-cad-engine
-version: 3.2.0-SAN-DIEGO-QA
+version: 3.3.0-SAN-DIEGO-DISCIPLINES
 jurisdiction: County & City of San Diego, CA (2025 CRC/CBC & SDMC 141.0302)
 target_platform: AutoCAD 2024-2027 (Single-Pass AutoLISP Execution)
 output_format: ARCH D (36.0" x 24.0") Exhibition-Grade Permit Sheet
@@ -10,7 +10,7 @@ output_format: ARCH D (36.0" x 24.0") Exhibition-Grade Permit Sheet
 
 > Design Philosophy: Every generated sheet must combine licensed California structural rigor (PDS 670/675/676) with exhibition-grade graphic clarity — crisp Swiss grid alignment, 5-tier lineweight hierarchy, hatched Zone B construction details, BuildPlumbLevel branding, and an instant full-screen ZOOM Extents reveal.
 
-> Pre-submittal QA: Before generating or saving any San Diego structural sheet (`S001`, `S101`, `S102`, `S103`, and every later S-series sheet), satisfy `demo/SAN-DIEGO-STRUCTURAL-CHECKLIST.md`. Section 9 blocks `_.QSAVE` until `sheet-audit.lsp` reports `QA-RESULT PASS`.
+> Pre-submittal QA: Before generating or saving any San Diego sheet, satisfy the discipline checklist in Section 9. The gate blocks `_.QSAVE` until `sheet-audit.lsp` reports `QA-RESULT PASS`.
 
 ## 1. Visual Composition & ARCH D (36" x 24") Gallery Grid
 
@@ -101,9 +101,16 @@ On every sheet, before and after dimensions are drawn, and as overrides on every
 
 Write those values onto every Model Space DIMENSION so an existing dimension cannot keep a giant closed arrow or a scaled-up text height. S103 in particular must not keep DIMSCALE 48; its fitted elevations use DIMSCALE 1.0 so the fractional inch labels and ticks stay the same small size as S101 and S102.
 
-## 9. Pre-Submittal QA Gate (Mandatory — All S-Sheets)
+## 9. Pre-Submittal QA Gate (Mandatory — All San Diego Sheets)
 
-Read `demo/SAN-DIEGO-STRUCTURAL-CHECKLIST.md` before drafting any San Diego structural sheet. City of San Diego DSD notes, the 2025/2026 CBC/CRC and ASCE 7-22 design-criteria block, County of San Diego PDS 670/675/676 callouts, DS-103, and deferred-submittal lines in that checklist are required drawing content.
+Read the checklist for the sheet's discipline before drafting. Section 4 of that file is the token list `bpl:audit-rules` must enforce. Hard fails (blank or `TBD` cells, missing egress or `CF1R` notes, WUI without Chapter 7A, unmatched MEP tags, MCA/MOCP/AIC blanks, climate zone, ampacity mismatch, benchmark, FEMA zone, earthwork balance, PDP without `DS-560` BMPs, rainy-season erosion control) print `NOTE FAIL` and block `_.QSAVE`.
+
+| Discipline | Checklist | Sheets |
+| --- | --- | --- |
+| Structural | `demo/SAN-DIEGO-STRUCTURAL-CHECKLIST.md` | `S001`, `S101`, `S102`, `S103`, later S-sheets |
+| Architectural | `demo/SAN-DIEGO-ARCHITECTURAL-CHECKLIST.md` | `A0.1`, `A1.0`, `A2.0`, `A5.0`, later A-sheets |
+| MEP | `demo/SAN-DIEGO-MEP-CHECKLIST.md` | `M101`, `E101`, `P101`, later MEP sheets |
+| Civil | `demo/SAN-DIEGO-CIVIL-CHECKLIST.md` | `C101`, `C102`, `C103`, later C-sheets |
 
 Do not call `_.QSAVE` directly from a sheet build. After paper space is current, `_.REGENALL` and `_.ZOOM` `_Extents` have run, and `QTEXTMODE` is 0 and `LWDISPLAY` is 1:
 
@@ -117,4 +124,4 @@ Use forward slashes in the load path. `bpl:audit-before-save` writes `demo/audit
 
 A standalone audit does not save. Run `demo/sheet-audit.scr` through `accoreconsole.exe` with `/isolate` and `/s`. That script loads `sheet-audit.lsp` with `*bpl-audit-no-autorun*` unset.
 
-When a new structural sheet adds a schedule or callout, add its `wcmatch` patterns to `bpl:audit-rules` in `demo/sheet-audit.lsp` and to Section 4 of the checklist in the same pass. Tokens must each fit in one TEXT, MTEXT, or ATTRIB string.
+When a new sheet adds a schedule or callout, add its `wcmatch` patterns to `bpl:audit-rules` in `demo/sheet-audit.lsp` and to Section 4 of that discipline's checklist in the same pass. Tokens must each fit in one TEXT, MTEXT, or ATTRIB string.
