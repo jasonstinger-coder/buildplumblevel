@@ -1,0 +1,8 @@
+(setvar "FILEDIA" 0)
+(setvar "CMDDIA" 0)
+(setvar "SECURELOAD" 0)
+(load "C:/Users/thefu/buildplumblevel/demo/generated/arch_adu_demo.lsp")
+(bpl:arch-run)
+(setvar "FILEDIA" 1)
+_.QUIT
+_Y

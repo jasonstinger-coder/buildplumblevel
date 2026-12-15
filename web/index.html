@@ -768,42 +768,69 @@
           })
         }
 
-        const sampleSheets = {
-          S101: {
-            title: 'S101 — Foundation & Hold-Downs',
-            file: 'S101-SAMPLE',
-            alt: 'S101 foundation and hold-down sheet',
+        const viewers = {
+          structural: {
+            heading: 'S101–S103 Permit Set',
+            packet: 'S101-S103-Sample-Permit-Set.pdf',
+            sheets: {
+              S101: { title: 'S101 — Foundation & Hold-Downs', file: 'S101-SAMPLE', alt: 'S101 foundation and hold-down sheet' },
+              S102: { title: 'S102 — Roof Framing & Drag Struts', file: 'S102-SAMPLE', alt: 'S102 roof framing and drag strut sheet' },
+              S103: { title: 'S103 — Braced Wall Elevations', file: 'S103-SAMPLE', alt: 'S103 braced wall elevation sheet' },
+            },
           },
-          S102: {
-            title: 'S102 — Roof Framing & Drag Struts',
-            file: 'S102-SAMPLE',
-            alt: 'S102 roof framing and drag strut sheet',
+          architects: {
+            heading: 'A0.1–A2.0 Permit Set',
+            packet: 'A01-A20-Sample-Permit-Set.pdf',
+            sheets: {
+              A01: { title: 'A0.1 — Cover, Zoning & WUI', file: 'A01-SAMPLE', alt: 'A0.1 cover, zoning, and WUI sheet' },
+              A10: { title: 'A1.0 — Site & Roof Plan', file: 'A10-SAMPLE', alt: 'A1.0 site and roof plan' },
+              A20: { title: 'A2.0 — Floor Plan & Egress', file: 'A20-SAMPLE', alt: 'A2.0 floor plan and egress sheet' },
+            },
           },
-          S103: {
-            title: 'S103 — Braced Wall Elevations',
-            file: 'S103-SAMPLE',
-            alt: 'S103 braced wall elevation sheet',
+          mep: {
+            heading: 'M101–P101 Permit Set',
+            packet: 'M101-P101-Sample-Permit-Set.pdf',
+            sheets: {
+              M101: { title: 'M101 — Heat Pump & Ventilation', file: 'M101-SAMPLE', alt: 'M101 heat pump and ventilation sheet' },
+              E101: { title: 'E101 — Single-Line & Panel', file: 'E101-SAMPLE', alt: 'E101 single-line and panel sheet' },
+              P101: { title: 'P101 — Water Heater & Fixtures', file: 'P101-SAMPLE', alt: 'P101 water heater and fixture sheet' },
+            },
+          },
+          civil: {
+            heading: 'C101–C103 Permit Set',
+            packet: 'C101-C103-Sample-Permit-Set.pdf',
+            sheets: {
+              C101: { title: 'C101 — Benchmark & Earthwork', file: 'C101-SAMPLE', alt: 'C101 benchmark and earthwork sheet' },
+              C102: { title: 'C102 — Grading & Drainage', file: 'C102-SAMPLE', alt: 'C102 grading and drainage sheet' },
+              C103: { title: 'C103 — DS-560 Bioretention', file: 'C103-SAMPLE', alt: 'C103 bioretention BMP sheet' },
+            },
           },
         }
-        let activeSheet = 'S101'
+        const activeByArea = { structural: 'S101', architects: 'A01', mep: 'M101', civil: 'C101' }
+        let activeArea = 'structural'
 
-        function sheetViewer() {
+        function sheetViewer(key) {
+          const view = viewers[key]
+          const active = activeByArea[key]
+          const sheet = view.sheets[active]
           return (
-            '<div class="sheet-view"><p class="kicker">Real AutoCAD output</p><h3>S101–S103 Permit Set</h3><div class="sheet-pills" role="tablist" aria-label="Sample sheets">' +
-            Object.entries(sampleSheets).map(([id, sheet]) =>
-              '<button type="button" role="tab" data-sheet="' + id + '" aria-selected="' + (id === activeSheet ? 'true' : 'false') + '">' + escapeHtml(sheet.title) + '</button>'
+            '<div class="sheet-view"><p class="kicker">Real AutoCAD output</p><h3>' + escapeHtml(view.heading) + '</h3><div class="sheet-pills" role="tablist" aria-label="Sample sheets">' +
+            Object.entries(view.sheets).map(([id, item]) =>
+              '<button type="button" role="tab" data-sheet="' + id + '" aria-selected="' + (id === active ? 'true' : 'false') + '">' + escapeHtml(item.title) + '</button>'
             ).join('') +
             '</div><button class="sheet-frame" type="button" data-open-sheet><img id="sheet-preview" src="/samples/' +
-            sampleSheets[activeSheet].file + '.png" alt="' + escapeHtml(sampleSheets[activeSheet].alt) + '" width="2400" height="1600"></button><div class="sheet-links"><a id="sheet-pdf" href="/samples/' +
-            sampleSheets[activeSheet].file + '.pdf" target="_blank" rel="noreferrer">Open Full-Scale Sheet (PDF)</a><a href="/samples/S101-S103-Sample-Permit-Set.pdf" target="_blank" rel="noreferrer">Download Complete 3-Sheet Set (PDF)</a></div></div>'
+            sheet.file + '.png" alt="' + escapeHtml(sheet.alt) + '" width="2400" height="1600"></button><div class="sheet-links"><a id="sheet-pdf" href="/samples/' +
+            sheet.file + '.pdf" target="_blank" rel="noreferrer">Open Full-Scale Sheet (PDF)</a><a href="/samples/' +
+            view.packet + '" target="_blank" rel="noreferrer">Download Complete 3-Sheet Set (PDF)</a></div></div>'
           )
         }
 
         function applySheet(id) {
-          const sheet = sampleSheets[id]
+          const view = viewers[activeArea]
+          const sheet = view && view.sheets[id]
           const preview = document.getElementById('sheet-preview')
           if (!sheet || !preview) return
-          activeSheet = id
+          activeByArea[activeArea] = id
           preview.src = '/samples/' + sheet.file + '.png'
           preview.alt = sheet.alt
           document.getElementById('sheet-pdf').href = '/samples/' + sheet.file + '.pdf'
@@ -813,6 +840,7 @@
         }
 
         function renderArea(key) {
+          activeArea = key
           const item = areas[key]
           const panel = document.getElementById('area-panel')
           panel.innerHTML =
@@ -827,7 +855,7 @@
             '</ul><div class="chips">' +
             item.chips.map((chip) => '<span>' + escapeHtml(chip) + '</span>').join('') +
             '</div>' +
-            (key === 'structural' ? sheetViewer() : '')
+            (viewers[key] ? sheetViewer(key) : '')
           document.querySelectorAll('[data-area]').forEach((button) => {
             button.setAttribute('aria-selected', button.getAttribute('data-area') === key ? 'true' : 'false')
           })
