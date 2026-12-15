@@ -82,18 +82,18 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.5rem;
+        gap: 1rem;
         min-height: 104px;
-        padding-top: 0.5rem;
-        padding-bottom: 0.5rem;
+        padding-top: 10px;
+        padding-bottom: 10px;
       }
-      .logo { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; }
+      .logo { display: flex; align-items: center; flex: 0 0 auto; }
       .logo img { height: 84px; width: auto; max-height: none; display: block; }
       .nav {
         display: flex;
         align-items: center;
         flex-shrink: 0;
-        gap: 1.5rem;
+        gap: 1rem;
       }
       .nav a {
         font-size: 0.92rem;
@@ -314,8 +314,19 @@
       }
       .form-note { font-size: 0.88rem; color: var(--ink-soft); }
 
-      @media (max-width: 1180px) {
-        .header-bar, .nav { gap: 0.75rem; }
+      @media (min-width: 801px) {
+        .header-bar {
+          min-height: 148px;
+          padding-top: 18px;
+          padding-bottom: 18px;
+          gap: 1.75rem;
+        }
+        .logo img { height: 120px; }
+        .nav { gap: 1.75rem; }
+      }
+      @media (min-width: 801px) and (max-width: 1320px) {
+        .header-bar, .nav { gap: 1rem; }
+        .nav a { font-size: 0.84rem; }
       }
       @media (max-width: 800px) {
         .menu-btn { display: inline-flex; }
@@ -385,21 +396,21 @@
               </p>
             </article>
             <div class="grid-2" role="group" aria-label="Four pillars">
-              <button class="pillar" type="button" aria-pressed="true" data-pillar="precision">
+              <button class="pillar" type="button" aria-pressed="true" data-pillar="sheets">
                 <small>01</small>
-                <strong>Higher Precision</strong>
+                <strong>Sheet Automation</strong>
               </button>
-              <button class="pillar" type="button" aria-pressed="false" data-pillar="turnaround">
+              <button class="pillar" type="button" aria-pressed="false" data-pillar="detection">
                 <small>02</small>
-                <strong>Rapid Turnaround</strong>
+                <strong>Real-Time Error Detection</strong>
               </button>
               <button class="pillar" type="button" aria-pressed="false" data-pillar="margin">
                 <small>03</small>
-                <strong>Higher Margin</strong>
+                <strong>Higher Margin &amp; Leverage</strong>
               </button>
               <button class="pillar" type="button" aria-pressed="false" data-pillar="adoption">
                 <small>04</small>
-                <strong>Frictionless Adoption</strong>
+                <strong>Frictionless Local Adoption</strong>
               </button>
             </div>
             <div class="drawer panel" id="pillar-drawer" aria-live="polite"></div>
@@ -537,39 +548,21 @@
         await import('/src/main.tsx')
       } else {
         const pillars = {
-          precision: {
-            title: 'Higher Precision',
-            points: [
-              'The audit runs before QSAVE. A miss quits the console so the script cannot save the sheet.',
-              'Structural sheets must carry ASCE 7-22, wind, seismic, soil, and a DS-103 determination.',
-              'Architectural sheets fail on blank or TBD zoning cells, missing egress or tempered-glazing notes, a missing CF1R block, or WUI/VHFHSZ without Chapter 7A.',
-              'MEP tags must match a schedule row. MCA, MOCP, and AIC cannot be blank. Panel ampacity must match the single-line.',
-              'Civil sheets fail on a blank benchmark or FEMA zone, an earthwork table that does not balance, a PDP threshold without DS-560 BMPs, or missing rainy-season erosion control.',
-            ],
+          sheets: {
+            title: 'Sheet Automation',
+            body: 'AI-assisted AutoCAD routines automate repetitive sheet setup, dimensioning, and schedule compilation—eliminating manual drafting bottlenecks and accelerating permit-set turnaround.',
           },
-          turnaround: {
-            title: 'Rapid Turnaround',
-            points: [
-              'Titleblock, schedules, details, and notes are drawn with the sheet in one AutoCAD pass.',
-              'The drafter does not start a second cycle to paste the code block back in.',
-              'A failed gate stops the file before it is handed to the PE.',
-            ],
+          detection: {
+            title: 'Real-Time Error Detection',
+            body: 'Automated pre-save checks detect missing code criteria, schedules, and special-inspection callouts before a file saves—reducing costly plan-check revisions and ensuring compliance with municipal standards.',
           },
           margin: {
-            title: 'Higher Margin',
-            points: [
-              'Principals open a sheet that already carries the municipal notes.',
-              'Review time stays on engineering judgment and the stamp.',
-              'Repeated San Diego criteria are not retyped on every ADU set.',
-            ],
+            title: 'Higher Margin & Leverage',
+            body: 'Reclaim senior PE and principal hours from routine redlining—expanding firm project capacity without adding drafting headcount or overhead.',
           },
           adoption: {
-            title: 'Frictionless Adoption',
-            points: [
-              'The check runs on the DWG the studio already produces.',
-              'There is no enterprise BIM migration and no new CAD platform.',
-              'The working file stays the working file. Save is the check.',
-            ],
+            title: 'Frictionless Local Adoption',
+            body: 'Runs 100% locally inside your existing AutoCAD setup using your firm’s titleblocks, layers, and standards—no cloud migration, no Revit overhaul, and zero retraining.',
           },
         }
 
@@ -602,9 +595,9 @@
           drawer.innerHTML =
             '<h3>' +
             item.title +
-            '</h3><ul>' +
-            item.points.map((point) => '<li>' + point + '</li>').join('') +
-            '</ul>'
+            '</h3><p class="lede" style="margin-top:0.6rem">' +
+            item.body +
+            '</p>'
           document.querySelectorAll('[data-pillar]').forEach((button) => {
             button.setAttribute('aria-pressed', button.getAttribute('data-pillar') === key ? 'true' : 'false')
           })
@@ -696,7 +689,7 @@
           }
         })
 
-        renderPillar('precision')
+        renderPillar('sheets')
         renderArea('structural')
       }
     </script>
