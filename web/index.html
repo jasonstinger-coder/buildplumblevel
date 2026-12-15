@@ -59,7 +59,7 @@
       html.app-route #landing { display: none; }
       html.app-route #root { display: block; min-height: 100svh; }
 
-      .wrap { width: min(1120px, calc(100% - 2.5rem)); margin: 0 auto; }
+      .wrap { width: min(80rem, 100%); margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; }
       .kicker {
         font-family: var(--mono);
         font-size: 0.72rem;
@@ -82,25 +82,24 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1rem;
-        min-height: 5.25rem;
-        padding-top: 0.7rem;
-        padding-bottom: 0.7rem;
+        gap: 1.5rem;
+        min-height: 104px;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
       }
-      .logo { display: flex; align-items: center; }
-      .logo img { height: 52px; width: auto; }
-      @media (min-width: 801px) {
-        .logo img { height: 56px; }
-      }
+      .logo { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; }
+      .logo img { height: 84px; width: auto; max-height: none; display: block; }
       .nav {
         display: flex;
         align-items: center;
-        gap: 1.25rem;
+        flex-shrink: 0;
+        gap: 1.5rem;
       }
       .nav a {
         font-size: 0.92rem;
         font-weight: 600;
         color: var(--ink-soft);
+        white-space: nowrap;
       }
       .nav a:hover,
       .nav a[aria-current="page"] { color: var(--terracotta); }
@@ -114,6 +113,8 @@
         font-weight: 650;
         padding: 0.7rem 1rem;
         cursor: pointer;
+        flex-shrink: 0;
+        white-space: nowrap;
       }
       .cta:hover, .btn:hover { background: var(--terracotta-deep); }
       .menu-btn {
@@ -313,6 +314,9 @@
       }
       .form-note { font-size: 0.88rem; color: var(--ink-soft); }
 
+      @media (max-width: 1180px) {
+        .header-bar, .nav { gap: 0.75rem; }
+      }
       @media (max-width: 800px) {
         .menu-btn { display: inline-flex; }
         .nav {
@@ -342,13 +346,13 @@
       <header class="site-header">
         <div class="wrap header-bar">
           <a class="logo" href="/" aria-label="Build Plumb Level">
-            <img src="/brand/Logo/Full-Color.svg" alt="Build Plumb Level" width="1200" height="600" />
+            <img src="/brand/Logo/Full-Color.svg" alt="Build Plumb Level" width="778" height="448" />
           </a>
           <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
           <nav id="site-nav" class="nav" aria-label="Primary">
             <a href="/#how-it-works">How It Works</a>
             <a href="/#practice-areas">Practice Areas</a>
-            <a href="/#why-autocad">Why AutoCAD-Native</a>
+            <a href="/#ai-autocad-enablement">AI AutoCAD Enablement</a>
             <a href="/directory">Firm Directory</a>
             <button class="cta" type="button" data-open-walkthrough>Book a Walkthrough</button>
           </nav>
@@ -358,7 +362,7 @@
       <main>
         <section class="hero">
           <div class="wrap">
-            <p class="eyebrow">AI Enablement for CAD-Driven Design &amp; Engineering Firms</p>
+            <p class="eyebrow">AI AutoCAD Enablement for Design &amp; Engineering Firms</p>
             <h1>Turn Your Existing AutoCAD Into a Self-Auditing Production Engine</h1>
             <p class="lede">
               Handoffs between architects, engineers, and builders break down when critical code criteria, schedules, and special-inspection callouts get lost in manual CAD production. Build Plumb Level generates stamp-ready permit sets from a concise brief—and blocks incomplete files from saving before a PE ever opens AutoCAD.
@@ -416,10 +420,10 @@
           </div>
         </section>
 
-        <section class="section" id="why-autocad">
+        <section class="section" id="ai-autocad-enablement">
           <div class="wrap">
-            <p class="kicker">03 / Workflow Comparison</p>
-            <h2 style="margin-top: 0.6rem; margin-bottom: 1rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">Why AutoCAD-native</h2>
+            <p class="kicker">03 / AI AutoCAD Enablement</p>
+            <h2 style="margin-top: 0.6rem; margin-bottom: 1rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">AI AutoCAD Enablement</h2>
             <div class="compare">
               <table>
                 <thead>
@@ -486,7 +490,7 @@
             <h2>On this page</h2>
             <a href="/#how-it-works">How It Works</a>
             <a href="/#practice-areas">Practice Areas</a>
-            <a href="/#why-autocad">Why AutoCAD-Native</a>
+            <a href="/#ai-autocad-enablement">AI AutoCAD Enablement</a>
             <a href="/directory">Firm Directory</a>
           </div>
           <div>
