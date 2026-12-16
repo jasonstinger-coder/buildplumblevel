@@ -96,7 +96,7 @@
 (defun bpl:lines (h x y lines / s)
   (foreach s lines
     (bpl:t h x y s)
-    (setq y (- y (+ h 0.06)))
+    (setq y (- y (+ h 0.16)))
   )
 )
 
