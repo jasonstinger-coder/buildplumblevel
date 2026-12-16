@@ -369,6 +369,111 @@
         align-items: center;
       }
 
+      .calc {
+        margin-top: 1rem;
+        padding: 1.35rem 1.35rem 1.45rem;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--ink);
+      }
+      .calc h3 { margin-top: 0.35rem; font-size: clamp(1.35rem, 2.2vw, 1.8rem); }
+      .calc-layout {
+        display: grid;
+        grid-template-columns: minmax(16rem, 0.9fr) minmax(18rem, 1.1fr);
+        gap: 1.2rem;
+        margin-top: 1.15rem;
+      }
+      .calc-fields { display: grid; gap: 1rem; }
+      .calc-field {
+        display: grid;
+        gap: 0.45rem;
+        padding-bottom: 0.85rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .calc-caption {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        align-items: baseline;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--sage);
+      }
+      .calc-caption b {
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--ink-soft);
+      }
+      .calc-pair { display: grid; grid-template-columns: 1fr 5.5rem; gap: 0.75rem; align-items: center; }
+      .calc-pair input[type="range"] {
+        width: 100%;
+        height: 1.4rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        accent-color: var(--terracotta);
+        cursor: pointer;
+      }
+      .calc-pair input[type="number"] {
+        width: 100%;
+        font-family: var(--display);
+        font-size: 1.15rem;
+        font-weight: 650;
+        text-align: right;
+      }
+      .calc-results { display: grid; gap: 0.7rem; }
+      .calc-metric {
+        padding: 0.9rem 1rem 1rem;
+        background: rgba(255, 252, 247, 0.72);
+        border: 1px solid var(--line);
+      }
+      .calc-metric strong {
+        display: block;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--sage);
+      }
+      .calc-metric .figure {
+        display: block;
+        margin-top: 0.35rem;
+        font-family: var(--display);
+        font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .calc-metric p { margin-top: 0.35rem; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.45; }
+      .calc-metric.protected { border-left: 4px solid var(--sage); }
+      button.calc-book {
+        justify-content: center;
+        width: 100%;
+        margin-top: 0.15rem;
+        background: #1b2631;
+        color: #ffffff;
+      }
+      button.calc-book:hover,
+      button.calc-book:focus,
+      button.calc-book:focus-visible,
+      button.calc-book:visited {
+        background: #1a2330;
+        color: #ffffff;
+      }
+      textarea {
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 0.6rem 0.65rem;
+        font: inherit;
+        color: inherit;
+        resize: vertical;
+        min-height: 6.5rem;
+      }
+
       .site-footer {
         border-top: 1px solid var(--line);
         padding: 2.5rem 0 2rem;
@@ -450,7 +555,7 @@
           border-bottom: 1px solid var(--line);
         }
         .nav.open { display: flex; }
-        .grid-2, .firms, .footer-grid, .banner, .metrics, .steps { grid-template-columns: 1fr; display: grid; }
+        .grid-2, .firms, .footer-grid, .banner, .metrics, .steps, .calc-layout { grid-template-columns: 1fr; display: grid; }
         .metrics div + div { border-left: 0; border-top: 1px solid var(--line); }
         .banner { align-items: flex-start; }
       }
@@ -606,6 +711,56 @@
                 <span>VPN-Free Remote Continuity</span>
               </div>
             </article>
+            <section class="calc" id="pilot-walkthrough" aria-labelledby="calc-title">
+              <p class="kicker">Pilot walkthrough</p>
+              <h3 id="calc-title">Submittal &amp; Downtime Cost Calculator</h3>
+              <p class="lede">
+                Price one single-server outage and a year of preventable DSD redlines against the billable hours a local QSAVE gate and immutable off-site mirror keep in production.
+              </p>
+              <div class="calc-layout">
+                <div class="calc-fields">
+                  <label class="calc-field">
+                    <span class="calc-caption">Team size <b>drafters &amp; engineers</b></span>
+                    <span class="calc-pair">
+                      <input id="calc-team-range" type="range" min="2" max="30" step="1" value="6" aria-label="Team size slider" />
+                      <input id="calc-team" type="number" min="2" max="30" step="1" value="6" inputmode="numeric" />
+                    </span>
+                  </label>
+                  <label class="calc-field">
+                    <span class="calc-caption">Average billable rate <b>$ / hour</b></span>
+                    <span class="calc-pair">
+                      <input id="calc-rate-range" type="range" min="100" max="300" step="5" value="165" aria-label="Billable rate slider" />
+                      <input id="calc-rate" type="number" min="100" max="300" step="5" value="165" inputmode="numeric" />
+                    </span>
+                  </label>
+                  <label class="calc-field">
+                    <span class="calc-caption">Active permit submittals <b>per month</b></span>
+                    <span class="calc-pair">
+                      <input id="calc-subs-range" type="range" min="1" max="20" step="1" value="4" aria-label="Monthly submittals slider" />
+                      <input id="calc-subs" type="number" min="1" max="20" step="1" value="4" inputmode="numeric" />
+                    </span>
+                  </label>
+                </div>
+                <div class="calc-results" aria-live="polite">
+                  <article class="calc-metric">
+                    <strong>5-Day Server / VPN Outage Exposure</strong>
+                    <span class="figure" id="calc-outage">$39,600</span>
+                    <p id="calc-outage-note">240 hours of stalled billable production from one single-server or VPN outage.</p>
+                  </article>
+                  <article class="calc-metric">
+                    <strong>Annual DSD Redline Rework Drain</strong>
+                    <span class="figure" id="calc-rework">$51,480</span>
+                    <p id="calc-rework-note">312 hours a year lost to preventable plan-check kicks, at 6.5 hours of rework per submittal.</p>
+                  </article>
+                  <article class="calc-metric protected">
+                    <strong>Protected Capacity With QSAVE Gates + Immutable R2 Continuity</strong>
+                    <span class="figure" id="calc-protected">552 hrs</span>
+                    <p id="calc-protected-note">Annual redline hours the gate removes, plus the 5-day outage the off-site mirror keeps billable. $91,080 stays on the books.</p>
+                  </article>
+                  <button class="cta calc-book" type="button" id="calc-book">Book Your 15-Minute Pilot Walkthrough</button>
+                </div>
+              </div>
+            </section>
             <div class="banner">
               <div>
                 <h3>See the gate on one of your sheets.</h3>
@@ -697,6 +852,9 @@
                 <option value="MEP">MEP &amp; Title 24</option>
                 <option value="Civil">Civil &amp; Land Development</option>
               </select>
+            </label>
+            <label>Notes
+              <textarea name="notes" id="walkthrough-notes" rows="5" placeholder="Sheet set, deadline, or the calculator figures you want to review."></textarea>
             </label>
             <p class="form-note" id="walkthrough-message" role="status"></p>
             <div class="form-actions">
@@ -931,6 +1089,80 @@
         document.querySelectorAll('[data-open-walkthrough]').forEach((button) => {
           button.addEventListener('click', openModal)
         })
+
+        const calcTeam = document.getElementById('calc-team')
+        const calcRate = document.getElementById('calc-rate')
+        const calcSubs = document.getElementById('calc-subs')
+        const calcNotes = document.getElementById('walkthrough-notes')
+        let calcSnapshot = ''
+        function clamp(value, min, max, fallback) {
+          const n = Number(value)
+          if (!Number.isFinite(n)) return fallback
+          return Math.min(max, Math.max(min, n))
+        }
+        function money(amount) {
+          return Math.round(amount).toLocaleString('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            maximumFractionDigits: 0,
+          })
+        }
+        function hourLabel(amount) {
+          const rounded = Math.round(amount * 10) / 10
+          return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)
+        }
+        function paintCalculator() {
+          const size = clamp(calcTeam.value, 2, 30, 6)
+          const rate = clamp(calcRate.value, 100, 300, 165)
+          const subs = clamp(calcSubs.value, 1, 20, 4)
+          const outageHours = size * 40
+          const outageDollars = outageHours * rate
+          const reworkHours = subs * 12 * 6.5
+          const reworkDollars = reworkHours * rate
+          const protectedHours = reworkHours + outageHours
+          const protectedDollars = reworkDollars + outageDollars
+          document.getElementById('calc-outage').textContent = money(outageDollars)
+          document.getElementById('calc-outage-note').textContent =
+            hourLabel(outageHours) + ' hours of stalled billable production from one single-server or VPN outage.'
+          document.getElementById('calc-rework').textContent = money(reworkDollars)
+          document.getElementById('calc-rework-note').textContent =
+            hourLabel(reworkHours) + ' hours a year lost to preventable plan-check kicks, at 6.5 hours of rework per submittal.'
+          document.getElementById('calc-protected').textContent = hourLabel(protectedHours) + ' hrs'
+          document.getElementById('calc-protected-note').textContent =
+            'Annual redline hours the gate removes, plus the 5-day outage the off-site mirror keeps billable. ' +
+            money(protectedDollars) + ' stays on the books.'
+          calcSnapshot = [
+            'Submittal & downtime calculator',
+            'Team size: ' + size + ' drafters and engineers',
+            'Average billable rate: ' + money(rate) + '/hr',
+            'Active permit submittals per month: ' + subs,
+            '5-day server / VPN outage exposure: ' + money(outageDollars) + ' (' + hourLabel(outageHours) + ' hrs)',
+            'Annual DSD redline rework drain: ' + hourLabel(reworkHours) + ' hrs · ' + money(reworkDollars),
+            'Protected capacity with QSAVE gates + immutable R2 continuity: ' + hourLabel(protectedHours) + ' billable hours · ' + money(protectedDollars),
+          ].join('\n')
+        }
+        function bindPair(range, number) {
+          range.addEventListener('input', () => {
+            number.value = range.value
+            paintCalculator()
+          })
+          number.addEventListener('input', () => {
+            const next = clamp(number.value, Number(range.min), Number(range.max), Number(range.value))
+            number.value = String(next)
+            range.value = String(next)
+            paintCalculator()
+          })
+        }
+        bindPair(document.getElementById('calc-team-range'), calcTeam)
+        bindPair(document.getElementById('calc-rate-range'), calcRate)
+        bindPair(document.getElementById('calc-subs-range'), calcSubs)
+        paintCalculator()
+        document.getElementById('calc-book').addEventListener('click', () => {
+          paintCalculator()
+          calcNotes.value = calcSnapshot
+          document.getElementById('pilot-walkthrough').scrollIntoView({ block: 'start' })
+          openModal()
+        })
         modal.querySelector('[data-close-walkthrough]').addEventListener('click', closeModal)
         modal.addEventListener('click', (event) => {
           if (event.target === modal) closeModal()
@@ -976,7 +1208,7 @@
                 phone: body.phone,
                 website_url: body.website_url,
                 discipline: body.discipline,
-                notes: '15-Minute Walkthrough pilot',
+                notes: (body.notes && String(body.notes).trim()) || '15-Minute Walkthrough pilot',
                 tech_stack: ['AutoCAD'],
               }),
             })
