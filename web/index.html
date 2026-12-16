@@ -116,7 +116,14 @@
         flex-shrink: 0;
         white-space: nowrap;
       }
-      .cta:hover, .btn:hover { background: var(--terracotta-deep); }
+      .cta:hover, .btn:hover,
+      .cta:focus, .btn:focus,
+      .cta:focus-visible, .btn:focus-visible,
+      .cta:visited, .btn:visited {
+        background: var(--terracotta-deep);
+        color: #f8f6f0;
+      }
+      .cta, .btn { color: #f8f6f0; }
       .menu-btn {
         display: none;
         border: 1px solid var(--line);
@@ -537,7 +544,7 @@
             <h2 style="margin-top: 0.6rem; font-size: clamp(1.8rem, 3vw, 2.5rem)">Four CAD-driven verticals</h2>
             <div class="pills" role="tablist" aria-label="Practice areas">
               <button class="pill" type="button" role="tab" aria-selected="true" data-area="structural"><span>Structural</span>Structural Engineering Firms</button>
-              <button class="pill" type="button" role="tab" aria-selected="false" data-area="architects"><span>Architectural</span>Boutique Residential &amp; ADU Architects</button>
+              <button class="pill" type="button" role="tab" aria-selected="false" data-area="architects"><span>Architectural</span>Residential &amp; ADU Architectural Studios</button>
               <button class="pill" type="button" role="tab" aria-selected="false" data-area="mep"><span>MEP</span>MEP &amp; Title-24 Engineering Studios</button>
               <button class="pill" type="button" role="tab" aria-selected="false" data-area="civil"><span>Civil</span>Civil &amp; Land-Development Consultants</button>
             </div>
@@ -591,7 +598,7 @@
               <p class="gate-label">Zero-Downtime Deadline Protection</p>
               <h3>Immutable Cloud Backup &amp; Business Continuity</h3>
               <p>
-                Most boutique firms keep active .dwg sets, titleblocks, and signed calculations trapped on a single office server behind a fragile VPN. Our AutoCAD enablement pairs local QSAVE quality gates with immutable cloud backup—automatically mirroring every QA-passed sheet off-site where it cannot be overwritten, corrupted, or locked by ransomware. If your office network goes down mid-deadline, your engineers keep drafting from home with full business continuity and zero lost sheets.
+                Most small-to-midsize AEC firms keep active .dwg sets, titleblocks, and signed calculations trapped on a single office server behind a fragile VPN. Our AutoCAD enablement pairs local QSAVE quality gates with immutable cloud backup—automatically mirroring every QA-passed sheet off-site where it cannot be overwritten, corrupted, or locked by ransomware. If your office network goes down mid-deadline, your engineers keep drafting from home with full business continuity and zero lost sheets.
               </p>
               <div class="chips" aria-label="Continuity specifications">
                 <span>Off-Site QSAVE Mirroring</span>
@@ -745,7 +752,7 @@
             chips: ['S101–S103', 'ASCE 7-22', 'DS-103'],
           },
           architects: {
-            title: 'Boutique Residential & ADU Architects',
+            title: 'Residential & ADU Architectural Studios',
             body: 'Cover, site, floor plan, and CALGreen sheets. Zoning math is filled in, egress and tempered glazing are noted, and Title 24 registration is on the sheet.',
             hook: 'When you take on an ADU or custom remodel, how long does it take a drafter just to build the cover sheet, zoning/FAR matrix, and CALGreen/Title-24 setup before actual design starts?',
             blocked: [

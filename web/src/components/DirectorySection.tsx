@@ -5,8 +5,8 @@ import {
   DISCIPLINE_TABS,
   type DisciplineTab,
   type Listing,
+  cityState,
   fetchListings,
-  isPublicContactVisible,
   profilePath,
 } from '../lib/directory'
 
@@ -110,8 +110,7 @@ export function DirectorySection() {
           San Diego AECO directory
         </h2>
         <p className="mt-3 max-w-2xl text-base text-paper/70">
-          Baseline profiles stay gated until the firm links its website. Verified
-          cards unlock website, phone, and email.
+          Firm name, discipline, and city. No phone, email, or website on the card.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-2">
@@ -166,7 +165,6 @@ export function DirectorySection() {
           ) : null}
 
           {listings.map((listing) => {
-            const publicVisible = isPublicContactVisible(String(listing.status))
             return (
               <li
                 key={listing.id}
@@ -195,61 +193,11 @@ export function DirectorySection() {
                     </h3>
                     <p className="mt-1 text-sm text-paper/65">
                       {listing.specialty || 'AECO professional'}
-                      {listing.city ? ` · ${listing.city}` : ''}
-                      {listing.zip ? ` ${listing.zip}` : ''}
+                      {' · '}
+                      {cityState(listing.city)}
                     </p>
                   </div>
                 </div>
-
-                {publicVisible ? (
-                  <div className="mt-4 space-y-2 text-sm text-paper/80">
-                    {listing.website_url ? (
-                      <p>
-                        <a
-                          href={listing.website_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="underline-offset-4 hover:text-terracotta-soft hover:underline"
-                        >
-                          {listing.website_url.replace(/^https?:\/\//, '')}
-                        </a>
-                      </p>
-                    ) : null}
-                    {listing.public_phone ? <p>{listing.public_phone}</p> : null}
-                    {listing.public_email ? (
-                      <p>
-                        <a
-                          href={`mailto:${listing.public_email}`}
-                          className="underline-offset-4 hover:text-terracotta-soft hover:underline"
-                        >
-                          {listing.public_email}
-                        </a>
-                      </p>
-                    ) : null}
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {listing.tech_stack.map((tag) => (
-                        <span
-                          key={tag}
-                          className="border border-paper/15 px-2 py-1 text-xs text-paper/70"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                      {listing.zone_tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="border border-sage/30 px-2 py-1 text-xs text-sage-soft"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-4 text-sm text-paper/55">
-                    Contact details unlock after this firm links its website.
-                  </p>
-                )}
 
                 <div className="mt-auto flex flex-wrap gap-2 pt-5">
                   <Link

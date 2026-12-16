@@ -4,8 +4,8 @@ import { ClaimListingDialog } from '../components/ClaimListingDialog'
 import { PageShell } from '../components/PageShell'
 import {
   addFirmToHandoffPacket,
+  cityState,
   fetchFirms,
-  isPublicContactVisible,
   profilePath,
   type Listing,
 } from '../lib/directory'
@@ -184,8 +184,6 @@ function ProfileBody({
   const turnaround = turnaroundCallout(firm)
   const video = fieldVideoUrl(firm)
   const videoKey = youtubeId(video)
-  const publicContact = isPublicContactVisible(firm.status)
-
   function downloadSpecs() {
     const markdown = specMarkdown(firm, collaborators)
     const json = specJson(firm, collaborators)
@@ -261,9 +259,7 @@ function ProfileBody({
           {firm.status === 'unclaimed' ? (
             <div className="print:hidden mt-8 flex flex-col gap-3 border border-slate/15 bg-white/55 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-slate-mid">
-                Baseline technical profile. Link your firm&apos;s website to unlock direct
-                contact info, update your CAD/BIM standards, and receive pre-qualified
-                project intros.
+                Baseline technical profile. The public card shows the firm name and city only.
               </p>
               <button
                 type="button"
@@ -302,49 +298,6 @@ function ProfileBody({
                   </li>
                 ))}
               </ul>
-              {publicContact ? (
-                <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-                  <div>
-                    <dt className="font-mono text-[0.65rem] tracking-[0.16em] text-slate-soft uppercase">
-                      Phone
-                    </dt>
-                    <dd className="mt-1 text-slate-deep">{firm.public_phone || 'Not listed'}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-mono text-[0.65rem] tracking-[0.16em] text-slate-soft uppercase">
-                      Email
-                    </dt>
-                    <dd className="mt-1 break-all text-slate-deep">
-                      {firm.public_email ? (
-                        <a href={`mailto:${firm.public_email}`} className="hover:text-terracotta">
-                          {firm.public_email}
-                        </a>
-                      ) : (
-                        'Not listed'
-                      )}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-mono text-[0.65rem] tracking-[0.16em] text-slate-soft uppercase">
-                      Web
-                    </dt>
-                    <dd className="mt-1 break-all text-slate-deep">
-                      {firm.website_url ? (
-                        <a
-                          href={firm.website_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="hover:text-terracotta"
-                        >
-                          {firm.website_url.replace(/^https?:\/\//, '')}
-                        </a>
-                      ) : (
-                        'Not listed'
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-              ) : null}
             </section>
 
             <section aria-labelledby="field-notes">
@@ -523,7 +476,7 @@ function FieldNoteCard({ firm, techTags }: { firm: Listing; techTags: string[] }
             </div>
             <div className="flex justify-between gap-4">
               <dt>Base</dt>
-              <dd className="text-right text-slate-deep">{firm.city || 'San Diego County'}</dd>
+              <dd className="text-right text-slate-deep">{cityState(firm.city)}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt>Formats</dt>

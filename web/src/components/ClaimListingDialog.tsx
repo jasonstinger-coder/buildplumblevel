@@ -143,8 +143,8 @@ export function ClaimListingDialog({ firm, open, onClose }: Props) {
           <div className="mt-8 border border-sage/30 bg-sage/10 px-4 py-5">
             <p className="font-display text-lg font-semibold text-sage-deep">Website link received</p>
             <p className="mt-2 text-sm leading-relaxed text-slate-mid">
-              We saved the website and technical details for {firm.firm_name}. Direct
-              contact stays gated until review.
+              We saved the technical details for {firm.firm_name}. The public card
+              stays firm name and city.
             </p>
             <dl className="mt-4 space-y-1 text-sm text-slate-deep">
               <div className="flex justify-between gap-4">

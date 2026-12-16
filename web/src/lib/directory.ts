@@ -62,6 +62,16 @@ export function isPublicContactVisible(status: string): boolean {
   return status === 'verified' || status === 'featured'
 }
 
+export function cityState(city?: string | null): string {
+  const name = (city || 'San Diego')
+    .replace(/\b\d{5}(?:-\d{4})?\b/g, '')
+    .replace(/,?\s*(CA|California)\b/gi, '')
+    .replace(/,/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return `${name || 'San Diego'}, CA`
+}
+
 export function profilePath(listing: Pick<Listing, 'slug'>): string {
   return `/pro/${encodeURIComponent(listing.slug)}`
 }

@@ -89,7 +89,14 @@
         flex-shrink: 0;
         white-space: nowrap;
       }
-      .cta:hover, .btn:hover { background: var(--terracotta-deep); }
+      .cta, .btn { color: #f8f6f0; }
+      .cta:hover, .btn:hover,
+      .cta:focus, .btn:focus,
+      .cta:focus-visible, .btn:focus-visible,
+      .cta:visited, .btn:visited {
+        background: var(--terracotta-deep);
+        color: #f8f6f0;
+      }
       .menu-btn {
         display: none;
         border: 1px solid var(--line);
@@ -254,7 +261,7 @@
             Curated across San Diego’s four CAD-driven design &amp; engineering disciplines. Claim your firm’s profile to link your website—or <a href="/#practice-areas">explore how local firms automate permit-set QA</a>.
           </p>
           <p class="lede">
-            A curated list of structural engineers, architects, MEP studios, and civil consultants in San Diego. General contractors, trades, and septic listings stay off this page. Contact details unlock after a firm links its website.
+            A curated list of structural engineers, architects, MEP studios, and civil consultants in San Diego. General contractors, trades, and septic listings stay off this page. Each card shows the firm name and city only.
           </p>
           <div class="hero-actions">
             <button class="cta" type="button" data-open-claim>Link Your Firm's Website</button>
@@ -420,8 +427,10 @@
           return
         }
         list.innerHTML = rows.map((row) => {
-          const city = [row.city, row.zip].filter(Boolean).join(' ') || 'San Diego'
-          return '<li class="firm"><span class="tag">' + labels[activeVertical] + '</span><h3>' + escapeHtml(row.firm_name || '') + '</h3><p class="city">' + escapeHtml(city) + '</p><button class="cta" type="button" data-open-claim data-id="' + escapeHtml(row.id || '') + '" data-name="' + escapeHtml(row.firm_name || '') + '">Link Your Firm\'s Website</button></li>'
+          const cityName = String(row.city || 'San Diego').replace(/\b\d{5}(?:-\d{4})?\b/g, '').replace(/,?\s*(CA|California)\b/gi, '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim() || 'San Diego'
+          const city = cityName + ', CA'
+          const specialty = row.specialty ? '<p class="city">' + escapeHtml(row.specialty) + '</p>' : ''
+          return '<li class="firm"><span class="tag">' + labels[activeVertical] + '</span><h3>' + escapeHtml(row.firm_name || '') + '</h3>' + specialty + '<p class="city">' + escapeHtml(city) + '</p><button class="cta" type="button" data-open-claim data-id="' + escapeHtml(row.id || '') + '" data-name="' + escapeHtml(row.firm_name || '') + '">Link Your Firm\'s Website</button></li>'
         }).join('')
       }
 
@@ -463,7 +472,7 @@
           })
           const payload = await res.json().catch(() => ({}))
           if (!res.ok) throw new Error(payload.error || 'Request failed')
-          claimMessage.textContent = 'Link received. The card stays gated until the website is verified.'
+          claimMessage.textContent = 'Link received. The public card stays firm name and city.'
           claimForm.reset()
         } catch (error) {
           claimMessage.textContent = error instanceof Error ? error.message : 'Request failed'

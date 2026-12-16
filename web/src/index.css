@@ -135,6 +135,36 @@
   animation: mark-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
 }
 
+a.bg-slate,
+a.bg-slate-deep,
+button.bg-slate,
+button.bg-slate-deep,
+a.bg-terracotta,
+button.bg-terracotta,
+a.bg-slate:hover,
+a.bg-slate:focus,
+a.bg-slate:focus-visible,
+a.bg-slate:visited,
+a.bg-slate-deep:hover,
+a.bg-slate-deep:focus,
+a.bg-slate-deep:focus-visible,
+a.bg-slate-deep:visited,
+button.bg-slate:hover,
+button.bg-slate:focus,
+button.bg-slate:focus-visible,
+button.bg-slate-deep:hover,
+button.bg-slate-deep:focus,
+button.bg-slate-deep:focus-visible,
+a.bg-terracotta:hover,
+a.bg-terracotta:focus,
+a.bg-terracotta:focus-visible,
+a.bg-terracotta:visited,
+button.bg-terracotta:hover,
+button.bg-terracotta:focus,
+button.bg-terracotta:focus-visible {
+  color: #f8f6f0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-rise,
   .animate-fade-rise-delay,
